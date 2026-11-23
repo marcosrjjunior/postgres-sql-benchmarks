@@ -4,6 +4,25 @@ Compares PostgreSQL clients and ORMs on a small ticketing schema (patrons, event
 
 Runtime: [Bun](https://bun.sh). Timing: [mitata](https://github.com/evanwashere/mitata).
 
+## Adapters
+
+<!-- adapters:start -->
+
+| Name | Library | Versions |
+| --- | --- | --- |
+| `pg` | node-postgres (`pg`) with a pool | `pg:8.23.1` |
+| `bun-sql` | Bun's built-in `SQL` driver | `bun:1.4.5` |
+| `kysely` | Kysely query builder, `jsonArrayFrom` helper for nested data | `kysely:0.29.9`, `pg:8.23.1` |
+| `kysely-bun-sql` | Kysely on Bun's SQL driver, through `kysely-bun-sql` | `kysely:0.29.9`, `kysely-bun-sql:0.2.0`, `bun:1.4.5` |
+| `reylo` | Reylo: SQL files imported as typed queries, run on `pg` (`src/adapters/reylo/*.sql`) | `reylo:0.8.2`, `pg:8.23.1` |
+| `reylo-bun-sql` | Reylo's SQL files, run on Bun's SQL driver | `reylo:0.8.2`, `bun:1.4.5` |
+| `drizzle` | Drizzle ORM on `pg`, with relational queries | `drizzle-orm:0.45.4`, `pg:8.23.1` |
+| `drizzle-bun-sql` | Drizzle ORM on Bun's SQL driver, with relational queries | `drizzle-orm:0.45.4`, `bun:1.4.5` |
+| `knex` | Knex query builder | `knex:3.3.0`, `pg:8.23.1` |
+| `prisma` | Prisma with `@prisma/adapter-pg` | `@prisma/client:7.10.1`, `@prisma/adapter-pg:7.10.1`, `pg:8.23.1` |
+
+<!-- adapters:end -->
+
 ## Results
 
 <!-- results:start -->
@@ -312,25 +331,6 @@ Geometric mean of each adapter's "vs fastest" ratio across all scenarios (1.00x 
 | prisma | 2.03x | 9.4 | 0 | 13/13 |
 
 <!-- results:end -->
-
-## Adapters
-
-<!-- adapters:start -->
-
-| Name | Library | Versions |
-| --- | --- | --- |
-| `pg` | node-postgres (`pg`) with a pool | `pg:8.23.1` |
-| `bun-sql` | Bun's built-in `SQL` driver | `bun:1.4.5` |
-| `kysely` | Kysely query builder, `jsonArrayFrom` helper for nested data | `kysely:0.29.9`, `pg:8.23.1` |
-| `kysely-bun-sql` | Kysely on Bun's SQL driver, through `kysely-bun-sql` | `kysely:0.29.9`, `kysely-bun-sql:0.2.0`, `bun:1.4.5` |
-| `reylo` | Reylo: SQL files imported as typed queries, run on `pg` (`src/adapters/reylo/*.sql`) | `reylo:0.8.2`, `pg:8.23.1` |
-| `reylo-bun-sql` | Reylo's SQL files, run on Bun's SQL driver | `reylo:0.8.2`, `bun:1.4.5` |
-| `drizzle` | Drizzle ORM on `pg`, with relational queries | `drizzle-orm:0.45.4`, `pg:8.23.1` |
-| `drizzle-bun-sql` | Drizzle ORM on Bun's SQL driver, with relational queries | `drizzle-orm:0.45.4`, `bun:1.4.5` |
-| `knex` | Knex query builder | `knex:3.3.0`, `pg:8.23.1` |
-| `prisma` | Prisma with `@prisma/adapter-pg` | `@prisma/client:7.10.1`, `@prisma/adapter-pg:7.10.1`, `pg:8.23.1` |
-
-<!-- adapters:end -->
 
 ## Setup
 
