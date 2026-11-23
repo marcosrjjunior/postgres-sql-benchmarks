@@ -1,0 +1,32 @@
+{
+  "name": "postgres-sql-benchmarks",
+  "version": "0.9.0",
+  "description": "Benchmarks for PostgreSQL clients and ORMs on a ticketing schema",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prisma:generate": "bun --env-file=.env run prisma generate",
+    "bench": "bun run prisma:generate && bun run src/bench.ts",
+    "bench:external": "bun run prisma:generate && bun run src/bench.ts --external",
+    "bench:docker": "bun run prisma:generate && bun run src/bench.ts",
+    "typecheck": "tsc --noEmit --runExternalCode"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "drizzle-orm": "^0.45.4",
+    "knex": "^3.3.0",
+    "kysely": "^0.29.9",
+    "kysely-bun-sql": "^0.2.0",
+    "mitata": "^1.0.34",
+    "pg": "^8.23.1",
+    "reylo": "^0.8.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "typescript": "^7.1.0-dev.20261121.1"
+  }
+}

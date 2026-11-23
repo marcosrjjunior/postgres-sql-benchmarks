@@ -1,0 +1,5 @@
+node_modules
+generated
+results
+temp
+.DS_STORE
