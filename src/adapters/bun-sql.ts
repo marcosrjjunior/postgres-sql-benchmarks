@@ -16,6 +16,11 @@ const ops: Adapter["ops"] = {
               from events e join tickets t on t.event_id = e.id
               group by e.id, e.title order by revenue desc`;
   },
+  "aggregate.sales_by_day": async () => {
+    await sql`select date_trunc('day', t.created_at) as day, count(t.id) as tickets, sum(t.price_cents) as revenue
+              from tickets t where t.status <> 'refunded'
+              group by day order by day`;
+  },
   "paginate.tickets_keyset": async ({ pageSize, pages }) => {
     let cursor = 0;
     for (let page = 0; page < pages; page++) {
@@ -50,9 +55,18 @@ const ops: Adapter["ops"] = {
                 where p.id = ${id} group by p.id`;
     }
   },
+  "fetch.tickets_export": async () => {
+    await sql`select t.id, t.patron_id, t.event_id, e.title, t.zone, t.price_cents, t.status, t.created_at
+              from tickets t join events e on e.id = t.event_id order by t.id`;
+  },
   "write.insert_patrons": async (params) => {
     const rows = params.newPatrons(200);
     await sql`insert into patrons ${sql(rows)}`;
+  },
+  "write.upsert_patrons": async ({ syncPatrons }) => {
+    for (const p of syncPatrons) {
+      await sql`insert into patrons ${sql(p)} on conflict (email) do update set name = excluded.name`;
+    }
   },
   "write.checkin_tickets": async ({ ticketIds }) => {
     for (const id of ticketIds) {
@@ -79,6 +93,9 @@ const ops: Adapter["ops"] = {
         await tx`update events set sold = sold + 1 where id = ${p.eventId}`;
       });
     }
+  },
+  "concurrent.patron_lookups": async ({ patronIds }) => {
+    await Promise.all(patronIds.map((id) => sql`select * from patrons where id = ${id}`));
   },
   "tx.rollback_purchase": async ({ purchases }) => {
     for (const p of purchases) {

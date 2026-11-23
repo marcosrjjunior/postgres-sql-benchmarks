@@ -20,6 +20,14 @@ from events e join tickets t on t.event_id = e.id
 group by e.id, e.title order by revenue desc`,
   },
   {
+    id: "aggregate.sales_by_day",
+    group: "Aggregates",
+    description: "tickets and revenue per day, excluding refunds",
+    query: `select date_trunc('day', t.created_at) as day, count(t.id) as tickets, sum(t.price_cents) as revenue
+from tickets t where t.status <> 'refunded'
+group by day order by day`,
+  },
+  {
     id: "paginate.tickets_keyset",
     group: "Aggregates",
     description: "20 keyset pages of 100 tickets",
@@ -31,6 +39,13 @@ group by e.id, e.title order by revenue desc`,
     description: "20 Levenshtein searches (fuzzystrmatch)",
     query: `select id, name, levenshtein(name, $1) as distance from patrons
 where levenshtein(name, $1) <= 3 order by distance, id limit 10`,
+  },
+  {
+    id: "fetch.tickets_export",
+    group: "Exports",
+    description: "all ~50k tickets joined with their event title, in one query",
+    query: `select t.id, t.patron_id, t.event_id, e.title, t.zone, t.price_cents, t.status, t.created_at
+from tickets t join events e on e.id = t.event_id order by t.id`,
   },
   {
     id: "nplus1.events_tickets",
@@ -78,6 +93,13 @@ where p.id = $1 group by p.id`,
 insert into access_scans (ticket_id, allowed) values ($1, $2)`,
   },
   {
+    id: "write.upsert_patrons",
+    group: "Writes",
+    description: "20 single-row upserts on existing emails (insert ... on conflict do update)",
+    query: `insert into patrons (name, email) values ($1, $2)
+on conflict (email) do update set name = excluded.name`,
+  },
+  {
     id: "tx.buy_ticket",
     group: "Transactions",
     description: "20 purchases: lock event, ticket, payment, bump sold",
@@ -96,5 +118,11 @@ commit;`,
 insert into tickets (patron_id, event_id, zone, price_cents) values ($1, $2, $3, $4) returning id;
 insert into payments (ticket_id, amount_cents, status) values ($1, $2, 'captured');
 rollback;`,
+  },
+  {
+    id: "concurrent.patron_lookups",
+    group: "Concurrency",
+    description: "50 primary-key lookups issued at once, queued on a pool of 10",
+    query: "select * from patrons where id = $1 (50 in parallel)",
   },
 ] as const;

@@ -1,5 +1,5 @@
 import { SQL } from "bun";
-import { and, asc, count, desc, eq, gt, inArray, sql, sum } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, ne, sql, sum } from "drizzle-orm";
 import { drizzle, type BunSQLDatabase } from "drizzle-orm/bun-sql";
 import { POOL_MAX } from "../config";
 import type { Adapter } from "../types";
@@ -36,6 +36,15 @@ export default {
         .innerJoin(tickets, eq(tickets.eventId, events.id))
         .groupBy(events.id, events.title)
         .orderBy(desc(sum(tickets.priceCents)));
+    },
+    "aggregate.sales_by_day": async () => {
+      const day = sql`date_trunc('day', ${tickets.createdAt})`;
+      await db
+        .select({ day, tickets: count(tickets.id), revenue: sum(tickets.priceCents) })
+        .from(tickets)
+        .where(ne(tickets.status, "refunded"))
+        .groupBy(day)
+        .orderBy(asc(day));
     },
     "paginate.tickets_keyset": async ({ pageSize, pages }) => {
       let cursor = 0;
@@ -89,8 +98,32 @@ export default {
         });
       }
     },
+    "fetch.tickets_export": async () => {
+      await db
+        .select({
+          id: tickets.id,
+          patronId: tickets.patronId,
+          eventId: tickets.eventId,
+          title: events.title,
+          zone: tickets.zone,
+          priceCents: tickets.priceCents,
+          status: tickets.status,
+          createdAt: tickets.createdAt,
+        })
+        .from(tickets)
+        .innerJoin(events, eq(events.id, tickets.eventId))
+        .orderBy(asc(tickets.id));
+    },
     "write.insert_patrons": async (params) => {
       await db.insert(patrons).values(params.newPatrons(200));
+    },
+    "write.upsert_patrons": async ({ syncPatrons }) => {
+      for (const p of syncPatrons) {
+        await db
+          .insert(patrons)
+          .values(p)
+          .onConflictDoUpdate({ target: patrons.email, set: { name: sql`excluded.name` } });
+      }
     },
     "write.checkin_tickets": async ({ ticketIds }) => {
       for (const id of ticketIds) {
@@ -119,6 +152,9 @@ export default {
           await tx.update(events).set({ sold: sql`${events.sold} + 1` }).where(eq(events.id, p.eventId));
         });
       }
+    },
+    "concurrent.patron_lookups": async ({ patronIds }) => {
+      await Promise.all(patronIds.map((id) => db.select().from(patrons).where(eq(patrons.id, id))));
     },
     "tx.rollback_purchase": async ({ purchases }) => {
       for (const p of purchases) {

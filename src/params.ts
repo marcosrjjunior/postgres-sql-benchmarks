@@ -16,6 +16,9 @@ const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.leng
 const idBetween = (max: number) => 1 + Math.floor(rand() * max);
 const sampleIds = (max: number, count: number) => Array.from({ length: count }, () => idBetween(max));
 
+const syncRand = mulberry32(7);
+const syncIds = Array.from({ length: 20 }, () => 1 + Math.floor(syncRand() * SIZES.patrons));
+
 const SEARCH_TERMS = [
   "Jhon Smth", "Mria Garcia", "Ben Nguyan", "Carla Jonas", "Davd Muller",
   "Eva Rosi", "Felix Silvia", "Grce Brwn", "Hugo Patil", "Isabl Kum",
@@ -36,6 +39,7 @@ export const params: Params = {
     zone: pick(ZONES),
     priceCents: pick(PRICES_CENTS),
   })),
+  syncPatrons: syncIds.map((id) => ({ name: `Synced Patron ${id}`, email: `patron${id}@example.com` })),
   pageSize: 100,
   pages: 20,
   newPatrons(count) {

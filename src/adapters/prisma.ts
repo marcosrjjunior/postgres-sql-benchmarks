@@ -25,6 +25,11 @@ export default {
         from events e join tickets t on t.event_id = e.id
         group by e.id, e.title order by revenue desc`;
     },
+    "aggregate.sales_by_day": async () => {
+      await prisma.$queryRaw`select date_trunc('day', t.created_at) as day, count(t.id)::int as tickets, sum(t.price_cents)::int as revenue
+        from tickets t where t.status <> 'refunded'
+        group by day order by day`;
+    },
     "paginate.tickets_keyset": async ({ pageSize, pages }) => {
       let cursor = 0;
       for (let page = 0; page < pages; page++) {
@@ -64,8 +69,28 @@ export default {
         });
       }
     },
+    "fetch.tickets_export": async () => {
+      await prisma.ticket.findMany({
+        orderBy: { id: "asc" },
+        select: {
+          id: true,
+          patronId: true,
+          eventId: true,
+          zone: true,
+          priceCents: true,
+          status: true,
+          createdAt: true,
+          event: { select: { title: true } },
+        },
+      });
+    },
     "write.insert_patrons": async (params) => {
       await prisma.patron.createMany({ data: params.newPatrons(200) });
+    },
+    "write.upsert_patrons": async ({ syncPatrons }) => {
+      for (const p of syncPatrons) {
+        await prisma.patron.upsert({ where: { email: p.email }, update: { name: p.name }, create: p });
+      }
     },
     "write.checkin_tickets": async ({ ticketIds }) => {
       for (const id of ticketIds) {
@@ -89,6 +114,9 @@ export default {
           await tx.event.update({ where: { id: p.eventId }, data: { sold: { increment: 1 } } });
         });
       }
+    },
+    "concurrent.patron_lookups": async ({ patronIds }) => {
+      await Promise.all(patronIds.map((id) => prisma.patron.findUnique({ where: { id } })));
     },
     "tx.rollback_purchase": async ({ purchases }) => {
       for (const p of purchases) {

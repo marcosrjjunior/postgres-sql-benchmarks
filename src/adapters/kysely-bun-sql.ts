@@ -53,6 +53,17 @@ export default {
         .orderBy("revenue", "desc")
         .execute();
     },
+    "aggregate.sales_by_day": async () => {
+      const day = sql<Date>`date_trunc('day', t.created_at)`;
+      await db
+        .selectFrom("tickets as t")
+        .select(day.as("day"))
+        .select((eb) => [eb.fn.count<number>("t.id").as("tickets"), eb.fn.sum<number>("t.price_cents").as("revenue")])
+        .where("t.status", "<>", "refunded")
+        .groupBy(day)
+        .orderBy(day)
+        .execute();
+    },
     "paginate.tickets_keyset": async ({ pageSize, pages }) => {
       let cursor = 0;
       for (let page = 0; page < pages; page++) {
@@ -111,8 +122,25 @@ export default {
           .executeTakeFirst();
       }
     },
+    "fetch.tickets_export": async () => {
+      await db
+        .selectFrom("tickets as t")
+        .innerJoin("events as e", "e.id", "t.event_id")
+        .select(["t.id", "t.patron_id", "t.event_id", "e.title", "t.zone", "t.price_cents", "t.status", "t.created_at"])
+        .orderBy("t.id")
+        .execute();
+    },
     "write.insert_patrons": async (params) => {
       await db.insertInto("patrons").values(params.newPatrons(200)).execute();
+    },
+    "write.upsert_patrons": async ({ syncPatrons }) => {
+      for (const p of syncPatrons) {
+        await db
+          .insertInto("patrons")
+          .values(p)
+          .onConflict((oc) => oc.column("email").doUpdateSet({ name: (eb) => eb.ref("excluded.name") }))
+          .execute();
+      }
     },
     "write.checkin_tickets": async ({ ticketIds }) => {
       for (const id of ticketIds) {
@@ -146,6 +174,11 @@ export default {
           await trx.updateTable("events").set((eb) => ({ sold: eb("sold", "+", 1) })).where("id", "=", p.eventId).execute();
         });
       }
+    },
+    "concurrent.patron_lookups": async ({ patronIds }) => {
+      await Promise.all(
+        patronIds.map((id) => db.selectFrom("patrons").selectAll().where("id", "=", id).executeTakeFirst()),
+      );
     },
     "tx.rollback_purchase": async ({ purchases }) => {
       for (const p of purchases) {

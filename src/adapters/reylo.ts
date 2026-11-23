@@ -16,9 +16,12 @@ import lockEvent from "./reylo/lock_event.sql";
 import patronById from "./reylo/patron_by_id.sql";
 import patronTicketsJson from "./reylo/patron_tickets_json.sql";
 import revenuePerEvent from "./reylo/revenue_per_event.sql";
+import salesByDay from "./reylo/sales_by_day.sql";
 import ticketIsValid from "./reylo/ticket_is_valid.sql";
 import ticketsByEvent from "./reylo/tickets_by_event.sql";
+import ticketsExport from "./reylo/tickets_export.sql";
 import ticketsKeyset from "./reylo/tickets_keyset.sql";
+import upsertPatron from "./reylo/upsert_patron.sql";
 
 let pool: pg.Pool;
 
@@ -31,6 +34,9 @@ const ops: Adapter["ops"] = {
   },
   "aggregate.revenue_per_event": async () => {
     await revenuePerEvent.run(pool);
+  },
+  "aggregate.sales_by_day": async () => {
+    await salesByDay.run(pool);
   },
   "paginate.tickets_keyset": async ({ pageSize, pages }) => {
     let cursor = 0;
@@ -54,9 +60,15 @@ const ops: Adapter["ops"] = {
   "json.patron_tickets": async ({ patronIds }) => {
     for (const id of patronIds) await patronTicketsJson.run(pool, { id });
   },
+  "fetch.tickets_export": async () => {
+    await ticketsExport.run(pool);
+  },
   "write.insert_patrons": async (params) => {
     const rows = params.newPatrons(200);
     await insertPatrons.run(pool, { names: rows.map((r) => r.name), emails: rows.map((r) => r.email) });
+  },
+  "write.upsert_patrons": async ({ syncPatrons }) => {
+    for (const p of syncPatrons) await upsertPatron.run(pool, { name: p.name, email: p.email });
   },
   "write.checkin_tickets": async ({ ticketIds }) => {
     for (const id of ticketIds) await checkinTicket.run(pool, { id });
@@ -81,6 +93,9 @@ const ops: Adapter["ops"] = {
         await incrementSold.run(client, { event_id: p.eventId });
       });
     }
+  },
+  "concurrent.patron_lookups": async ({ patronIds }) => {
+    await Promise.all(patronIds.map((id) => patronById.run(pool, { id })));
   },
   "tx.rollback_purchase": async ({ purchases }) => {
     for (const p of purchases) {

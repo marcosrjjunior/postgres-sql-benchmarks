@@ -1,6 +1,6 @@
 import { cpus, arch, platform } from "node:os";
 import { SCENARIOS } from "./scenarios";
-import type { AdapterResult } from "./types";
+import type { AdapterResult, ScenarioId, ScenarioResult } from "./types";
 
 const README = "README.md";
 const RESULTS_START = "<!-- results:start -->";
@@ -50,7 +50,7 @@ export interface RunMeta {
 
 const fmt = (ms: number | undefined) => (ms === undefined ? "-" : ms < 1 ? `${(ms * 1000).toFixed(1)} µs` : `${ms.toFixed(2)} ms`);
 
-function header(meta: RunMeta) {
+function header(meta: RunMeta, passes: number) {
   const cpu = cpus()[0]?.model ?? "unknown CPU";
   return [
     `Run on ${new Date().toISOString().slice(0, 10)}`,
@@ -59,38 +59,82 @@ function header(meta: RunMeta) {
     `- Bun: ${Bun.version}`,
     `- PostgreSQL: ${meta.serverVersion}`,
     `- Mode: ${meta.mode}`,
+    `- Passes: ${passes} (each adapter runs in a fresh database per pass; the table shows the median across passes, with the min–max range)`,
     "",
   ].join("\n");
 }
 
-export async function writeReport(files: string[], meta: RunMeta) {
-  const results: AdapterResult[] = await Promise.all(files.map((f) => Bun.file(f).json()));
+const defined = (values: (number | undefined)[]) => values.filter((v): v is number => v !== undefined);
+
+function median(values: number[]) {
+  if (!values.length) return undefined;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
+
+interface AggregatedRow {
+  adapter: string;
+  avgMs?: number;
+  minAvgMs?: number;
+  maxAvgMs?: number;
+  p75Ms?: number;
+  p99Ms?: number;
+  error?: string;
+}
+
+function aggregate(runs: AdapterResult[][], scenarioId: ScenarioId): AggregatedRow[] {
+  const adapters = [...new Set(runs.flat().map((r) => r.adapter))];
+  return adapters.map((adapter) => {
+    const results: (ScenarioResult | undefined)[] = runs.flatMap((run) =>
+      run.filter((r) => r.adapter === adapter).map((r) => r.scenarios[scenarioId]),
+    );
+    const measured = results.filter((r): r is ScenarioResult & { avgMs: number } => r?.avgMs !== undefined);
+    if (!measured.length) return { adapter, error: results.find((r) => r?.error)?.error ?? "not run" };
+
+    const avgs = measured.map((r) => r.avgMs);
+    return {
+      adapter,
+      avgMs: median(avgs),
+      minAvgMs: Math.min(...avgs),
+      maxAvgMs: Math.max(...avgs),
+      p75Ms: median(defined(measured.map((r) => r.p75Ms))),
+      p99Ms: median(defined(measured.map((r) => r.p99Ms))),
+    };
+  });
+}
+
+export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
   const lines: string[] = [];
-  const overall = new Map(results.map((r) => [r.adapter, { ratios: [] as number[], ranks: [] as number[], firsts: 0 }]));
+  const adapters = [...new Set(runs.flat().map((r) => r.adapter))];
+  const overall = new Map(adapters.map((a) => [a, { ratios: [] as number[], ranks: [] as number[], firsts: 0 }]));
 
   for (const scenario of SCENARIOS) {
-    const rows = results
-      .map((r) => ({ adapter: r.adapter, ...r.scenarios[scenario.id] }))
-      .sort((a, b) => (a.avgMs ?? Infinity) - (b.avgMs ?? Infinity));
-    const fastest = rows.find((r) => r.avgMs !== undefined)?.avgMs;
+    const rows = aggregate(runs, scenario.id).sort((a, b) => (a.avgMs ?? Infinity) - (b.avgMs ?? Infinity));
+    const fastest = rows.find((r) => r.avgMs !== undefined);
+    const tiedWithFastest = (row: AggregatedRow) =>
+      fastest !== undefined && row !== fastest && row.minAvgMs !== undefined && row.minAvgMs <= fastest.maxAvgMs!;
+    const fastestIsTied = rows.some(tiedWithFastest);
 
     rows.forEach((row, index) => {
-      if (row.avgMs === undefined || !fastest) return;
+      if (row.avgMs === undefined || !fastest?.avgMs) return;
       const entry = overall.get(row.adapter)!;
-      entry.ratios.push(row.avgMs / fastest);
+      entry.ratios.push(row.avgMs / fastest.avgMs);
       entry.ranks.push(index + 1);
-      if (index === 0) entry.firsts++;
+      if (index === 0 && !fastestIsTied) entry.firsts++;
     });
 
     lines.push(`### ${scenario.id}`, `${scenario.description}`, "", "```sql", scenario.query, "```", "");
-    lines.push("| adapter | avg | p75 | p99 | vs fastest |", "| --- | --- | --- | --- | --- |");
+    lines.push("| adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |", "| --- | --- | --- | --- | --- | --- |");
     for (const row of rows) {
       if (row.error) {
-        lines.push(`| ${row.adapter} | error: ${row.error} | | | |`);
+        lines.push(`| ${row.adapter} | error: ${row.error} | | | | |`);
         continue;
       }
-      const ratio = row.avgMs && fastest ? `${(row.avgMs / fastest).toFixed(2)}x` : "-";
-      lines.push(`| ${row.adapter} | ${fmt(row.avgMs)} | ${fmt(row.p75Ms)} | ${fmt(row.p99Ms)} | ${ratio} |`);
+      const ratio = row.avgMs && fastest?.avgMs ? `${(row.avgMs / fastest.avgMs).toFixed(2)}x` : "-";
+      const tie = tiedWithFastest(row) ? " (tie)" : "";
+      const range = `${fmt(row.minAvgMs)} – ${fmt(row.maxAvgMs)}`;
+      lines.push(`| ${row.adapter} | ${fmt(row.avgMs)} | ${range} | ${fmt(row.p75Ms)} | ${fmt(row.p99Ms)} | ${ratio}${tie} |`);
     }
     lines.push("");
   }
@@ -107,7 +151,7 @@ export async function writeReport(files: string[], meta: RunMeta) {
 
   lines.push(
     "### Overall",
-    "Geometric mean of each adapter's \"vs fastest\" ratio across all scenarios (1.00x would mean fastest in every one).",
+    "Geometric mean of each adapter's median \"vs fastest\" ratio across all scenarios (1.00x would mean fastest in every one). \"fastest in\" counts only scenarios where no other adapter's range overlaps the fastest one.",
     "",
     "| adapter | overall vs fastest | avg rank | fastest in | scenarios |",
     "| --- | --- | --- | --- | --- |",
@@ -119,7 +163,7 @@ export async function writeReport(files: string[], meta: RunMeta) {
   }
   lines.push("");
 
-  const body = `${header(meta)}\n${lines.join("\n")}`;
+  const body = `${header(meta, runs.length)}\n${lines.join("\n")}`;
   await Bun.write("results/report.md", body);
 
   let readme = await Bun.file(README).text();

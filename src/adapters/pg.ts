@@ -32,6 +32,13 @@ const ops: Adapter["ops"] = {
        group by e.id, e.title order by revenue desc`,
     );
   },
+  "aggregate.sales_by_day": async () => {
+    await pool.query(
+      `select date_trunc('day', t.created_at) as day, count(t.id) as tickets, sum(t.price_cents) as revenue
+       from tickets t where t.status <> 'refunded'
+       group by day order by day`,
+    );
+  },
   "paginate.tickets_keyset": async ({ pageSize, pages }) => {
     let cursor = 0;
     for (let page = 0; page < pages; page++) {
@@ -77,6 +84,12 @@ const ops: Adapter["ops"] = {
       );
     }
   },
+  "fetch.tickets_export": async () => {
+    await pool.query(
+      `select t.id, t.patron_id, t.event_id, e.title, t.zone, t.price_cents, t.status, t.created_at
+       from tickets t join events e on e.id = t.event_id order by t.id`,
+    );
+  },
   "write.insert_patrons": async (params) => {
     const rows = params.newPatrons(200);
     await pool.query(
@@ -84,6 +97,15 @@ const ops: Adapter["ops"] = {
        select * from unnest($1::text[], $2::text[])`,
       [rows.map((r) => r.name), rows.map((r) => r.email)],
     );
+  },
+  "write.upsert_patrons": async ({ syncPatrons }) => {
+    for (const p of syncPatrons) {
+      await pool.query(
+        `insert into patrons (name, email) values ($1, $2)
+         on conflict (email) do update set name = excluded.name`,
+        [p.name, p.email],
+      );
+    }
   },
   "write.checkin_tickets": async ({ ticketIds }) => {
     for (const id of ticketIds) {
@@ -114,6 +136,9 @@ const ops: Adapter["ops"] = {
         await client.query("update events set sold = sold + 1 where id = $1", [p.eventId]);
       });
     }
+  },
+  "concurrent.patron_lookups": async ({ patronIds }) => {
+    await Promise.all(patronIds.map((id) => pool.query("select * from patrons where id = $1", [id])));
   },
   "tx.rollback_purchase": async ({ purchases }) => {
     for (const p of purchases) {

@@ -23,6 +23,7 @@ export interface Params {
   pageSize: number;
   pages: number;
   newPatrons(count: number): NewPatron[];
+  syncPatrons: NewPatron[];
 }
 
 export type Op = (params: Params) => Promise<void>;

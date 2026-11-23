@@ -22,6 +22,15 @@ const ops: Adapter["ops"] = {
       .groupBy("e.id", "e.title")
       .orderBy("revenue", "desc");
   },
+  "aggregate.sales_by_day": async () => {
+    await knex("tickets as t")
+      .select(knex.raw("date_trunc('day', t.created_at) as day"))
+      .count("t.id as tickets")
+      .sum("t.price_cents as revenue")
+      .whereNot("t.status", "refunded")
+      .groupByRaw("date_trunc('day', t.created_at)")
+      .orderByRaw("date_trunc('day', t.created_at)");
+  },
   "paginate.tickets_keyset": async ({ pageSize, pages }) => {
     let cursor = 0;
     for (let page = 0; page < pages; page++) {
@@ -66,8 +75,19 @@ const ops: Adapter["ops"] = {
         .first();
     }
   },
+  "fetch.tickets_export": async () => {
+    await knex("tickets as t")
+      .join("events as e", "e.id", "t.event_id")
+      .select("t.id", "t.patron_id", "t.event_id", "e.title", "t.zone", "t.price_cents", "t.status", "t.created_at")
+      .orderBy("t.id");
+  },
   "write.insert_patrons": async (params) => {
     await knex("patrons").insert(params.newPatrons(200));
+  },
+  "write.upsert_patrons": async ({ syncPatrons }) => {
+    for (const p of syncPatrons) {
+      await knex("patrons").insert(p).onConflict("email").merge(["name"]);
+    }
   },
   "write.checkin_tickets": async ({ ticketIds }) => {
     for (const id of ticketIds) {
@@ -91,6 +111,9 @@ const ops: Adapter["ops"] = {
         await trx("events").where({ id: p.eventId }).increment("sold", 1);
       });
     }
+  },
+  "concurrent.patron_lookups": async ({ patronIds }) => {
+    await Promise.all(patronIds.map((id) => knex("patrons").where({ id }).first()));
   },
   "tx.rollback_purchase": async ({ purchases }) => {
     for (const p of purchases) {
