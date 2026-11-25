@@ -454,6 +454,12 @@ Run a subset with `--only`:
 bun run src/bench.ts --external --only=pg,drizzle
 ```
 
+In external mode, each adapter's `bench_<adapter>` database is dropped after its run. Pass `--keep-databases` to leave them in place for inspection:
+
+```bash
+bun run src/bench.ts --external --keep-databases
+```
+
 Each run makes `--passes=N` full passes (default 3). A pass runs every adapter once, each against a freshly seeded database, and the tables report the median across passes with the min–max range. Passes are run one after another, so the adapters' order repeats within each pass.
 
 ```bash

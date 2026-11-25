@@ -6,7 +6,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prisma:generate": "bun --env-file=.env run prisma generate",
+    "prisma:generate": "bun --env-file=.env run prisma generate --no-hints",
     "bench": "bun run prisma:generate && bun run src/bench.ts",
     "bench:external": "bun run prisma:generate && bun run src/bench.ts --external",
     "bench:docker": "bun run prisma:generate && bun run src/bench.ts",
@@ -21,12 +21,12 @@
     "kysely-bun-sql": "^0.2.0",
     "mitata": "^1.0.34",
     "pg": "^8.23.1",
-    "reylo": "^0.8.2"
+    "reylo": "^0.8.3"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.1",
-    "typescript": "^7.1.0-dev.20261121.1"
+    "typescript": "^7.1.0-dev.20261124.1"
   }
 }

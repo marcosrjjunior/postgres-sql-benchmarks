@@ -19,6 +19,16 @@ export async function createDatabase(adminUrl: string, database: string) {
   return withDatabase(adminUrl, database);
 }
 
+export async function dropDatabase(adminUrl: string, database: string) {
+  const admin = new pg.Client({ connectionString: adminUrl });
+  await admin.connect();
+  try {
+    await admin.query(`drop database if exists "${database}" with (force)`);
+  } finally {
+    await admin.end();
+  }
+}
+
 async function connect(url: string) {
   for (let attempt = 1; ; attempt++) {
     const client = new pg.Client({ connectionString: url });
