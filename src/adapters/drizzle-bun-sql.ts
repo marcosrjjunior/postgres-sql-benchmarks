@@ -37,6 +37,12 @@ export default {
         .groupBy(events.id, events.title)
         .orderBy(desc(sum(tickets.priceCents)));
     },
+    "aggregate.revenue_per_ticket": async () => {
+      await db
+        .select({ id: events.id, title: events.title, ticketId: tickets.id, priceCents: tickets.priceCents })
+        .from(events)
+        .innerJoin(tickets, eq(tickets.eventId, events.id));
+    },
     "aggregate.sales_by_day": async () => {
       const day = sql`date_trunc('day', ${tickets.createdAt})`;
       await db
@@ -61,6 +67,24 @@ export default {
           .where(gt(tickets.id, cursor))
           .orderBy(asc(tickets.id))
           .limit(pageSize);
+        cursor = rows.at(-1)?.id ?? 0;
+      }
+    },
+    "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
+      let cursor = 0;
+      for (let page = 0; page < pages; page++) {
+        const rows = await db
+          .select({
+            id: tickets.id,
+            patronId: tickets.patronId,
+            eventId: tickets.eventId,
+            zone: tickets.zone,
+            priceCents: tickets.priceCents,
+          })
+          .from(tickets)
+          .where(gt(tickets.id, cursor))
+          .orderBy(asc(tickets.id))
+          .limit(largePageSize);
         cursor = rows.at(-1)?.id ?? 0;
       }
     },

@@ -107,22 +107,32 @@ function aggregate(runs: AdapterResult[][], scenarioId: ScenarioId): AggregatedR
 export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
   const lines: string[] = [];
   const adapters = [...new Set(runs.flat().map((r) => r.adapter))];
-  const overall = new Map(adapters.map((a) => [a, { ratios: [] as number[], ranks: [] as number[], firsts: 0 }]));
+  const overall = new Map(adapters.map((a) => [a, [] as number[]]));
+  const headToHead = new Map(adapters.map((a) => [a, { wins: 0, matchups: 0 }]));
+  const points = new Map(adapters.map((a) => [a, 0]));
 
   for (const scenario of SCENARIOS) {
     const rows = aggregate(runs, scenario.id).sort((a, b) => (a.avgMs ?? Infinity) - (b.avgMs ?? Infinity));
     const fastest = rows.find((r) => r.avgMs !== undefined);
     const tiedWithFastest = (row: AggregatedRow) =>
       fastest !== undefined && row !== fastest && row.minAvgMs !== undefined && row.minAvgMs <= fastest.maxAvgMs!;
-    const fastestIsTied = rows.some(tiedWithFastest);
 
     rows.forEach((row, index) => {
-      if (row.avgMs === undefined || !fastest?.avgMs) return;
-      const entry = overall.get(row.adapter)!;
-      entry.ratios.push(row.avgMs / fastest.avgMs);
-      entry.ranks.push(index + 1);
-      if (index === 0 && !fastestIsTied) entry.firsts++;
+      if (row.avgMs === undefined) return;
+      overall.get(row.adapter)!.push(index + 1);
+      points.set(row.adapter, points.get(row.adapter)! + rows.length - index);
     });
+
+    const measured = rows.filter((r): r is AggregatedRow & { avgMs: number; minAvgMs: number; maxAvgMs: number } => r.avgMs !== undefined && r.minAvgMs !== undefined && r.maxAvgMs !== undefined);
+    for (const a of measured) {
+      for (const b of measured) {
+        if (a === b) continue;
+        const entry = headToHead.get(a.adapter)!;
+        entry.matchups++;
+        if (a.minAvgMs <= b.maxAvgMs && b.minAvgMs <= a.maxAvgMs) entry.wins += 0.5;
+        else if (a.avgMs < b.avgMs) entry.wins++;
+      }
+    }
 
     lines.push(`### ${scenario.id}`, `${scenario.description}`, "", "```sql", scenario.query, "```", "");
     lines.push("| adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |", "| --- | --- | --- | --- | --- | --- |");
@@ -140,26 +150,49 @@ export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
   }
 
   const summary = [...overall]
-    .map(([adapter, { ratios, ranks, firsts }]) => ({
+    .map(([adapter, ranks]) => ({
       adapter,
-      score: ratios.length ? Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length) : Infinity,
       avgRank: ranks.length ? ranks.reduce((sum, r) => sum + r, 0) / ranks.length : Infinity,
-      firsts,
-      completed: ratios.length,
+      completed: ranks.length,
     }))
-    .sort((a, b) => a.score - b.score);
+    .sort((a, b) => a.avgRank - b.avgRank);
 
   lines.push(
     "### Overall",
-    "Geometric mean of each adapter's median \"vs fastest\" ratio across all scenarios (1.00x would mean fastest in every one). \"fastest in\" counts only scenarios where no other adapter's range overlaps the fastest one.",
+    "Average finishing position across all scenarios, ordered by each scenario's median time (1.0 would mean first in every one).",
     "",
-    "| adapter | overall vs fastest | avg rank | fastest in | scenarios |",
-    "| --- | --- | --- | --- | --- |",
+    "| adapter | avg position | scenarios |",
+    "| --- | --- | --- |",
   );
   for (const s of summary) {
-    const score = Number.isFinite(s.score) ? `${s.score.toFixed(2)}x` : "-";
     const avgRank = Number.isFinite(s.avgRank) ? s.avgRank.toFixed(1) : "-";
-    lines.push(`| ${s.adapter} | ${score} | ${avgRank} | ${s.firsts} | ${s.completed}/${SCENARIOS.length} |`);
+    lines.push(`| ${s.adapter} | ${avgRank} | ${s.completed}/${SCENARIOS.length} |`);
+  }
+  lines.push(
+    "",
+    "### Head-to-Head Win Rate",
+    "Each adapter is compared with every other adapter in every scenario. A matchup is a win when the adapter's median is lower; when the min–max ranges overlap, it counts as half a win. The rate is wins divided by matchups.",
+    "",
+    "| adapter | wins | matchups | win rate |",
+    "| --- | --- | --- | --- |",
+  );
+  const headToHeadRows = [...headToHead]
+    .map(([adapter, { wins, matchups }]) => ({ adapter, wins, matchups, rate: matchups ? wins / matchups : 0 }))
+    .sort((a, b) => b.rate - a.rate);
+  for (const s of headToHeadRows) {
+    lines.push(`| ${s.adapter} | ${s.wins} | ${s.matchups} | ${(s.rate * 100).toFixed(1)}% |`);
+  }
+  lines.push(
+    "",
+    "### Position Points",
+    `Each scenario awards points by finishing position: ${adapters.length} points for 1st, ${adapters.length - 1} for 2nd, down to 1 for last. The total is summed across all ${SCENARIOS.length} scenarios.`,
+    "",
+    "| adapter | points | max |",
+    "| --- | --- | --- |",
+  );
+  const maxPoints = SCENARIOS.length * adapters.length;
+  for (const [adapter, total] of [...points].sort((a, b) => b[1] - a[1])) {
+    lines.push(`| ${adapter} | ${total} | ${maxPoints} |`);
   }
   lines.push("");
 

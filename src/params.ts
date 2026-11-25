@@ -41,6 +41,7 @@ export const params: Params = {
   })),
   syncPatrons: syncIds.map((id) => ({ name: `Synced Patron ${id}`, email: `patron${id}@example.com` })),
   pageSize: 100,
+  largePageSize: 1000,
   pages: 20,
   newPatrons(count) {
     return Array.from({ length: count }, () => {

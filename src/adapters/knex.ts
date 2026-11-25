@@ -22,6 +22,11 @@ const ops: Adapter["ops"] = {
       .groupBy("e.id", "e.title")
       .orderBy("revenue", "desc");
   },
+  "aggregate.revenue_per_ticket": async () => {
+    await knex("events as e")
+      .join("tickets as t", "t.event_id", "e.id")
+      .select("e.id", "e.title", "t.id as ticket_id", "t.price_cents");
+  },
   "aggregate.sales_by_day": async () => {
     await knex("tickets as t")
       .select(knex.raw("date_trunc('day', t.created_at) as day"))
@@ -35,6 +40,13 @@ const ops: Adapter["ops"] = {
     let cursor = 0;
     for (let page = 0; page < pages; page++) {
       const rows = await knex("tickets").select(ticketColumns).where("id", ">", cursor).orderBy("id").limit(pageSize);
+      cursor = rows.at(-1)?.id ?? 0;
+    }
+  },
+  "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
+    let cursor = 0;
+    for (let page = 0; page < pages; page++) {
+      const rows = await knex("tickets").select(ticketColumns).where("id", ">", cursor).orderBy("id").limit(largePageSize);
       cursor = rows.at(-1)?.id ?? 0;
     }
   },

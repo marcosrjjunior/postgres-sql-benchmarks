@@ -16,6 +16,7 @@ import lockEvent from "./reylo/lock_event.sql";
 import patronById from "./reylo/patron_by_id.sql";
 import patronTicketsJson from "./reylo/patron_tickets_json.sql";
 import revenuePerEvent from "./reylo/revenue_per_event.sql";
+import revenuePerTicket from "./reylo/revenue_per_ticket.sql";
 import salesByDay from "./reylo/sales_by_day.sql";
 import ticketIsValid from "./reylo/ticket_is_valid.sql";
 import ticketsByEvent from "./reylo/tickets_by_event.sql";
@@ -35,6 +36,9 @@ const ops: Adapter["ops"] = {
   "aggregate.revenue_per_event": async () => {
     await revenuePerEvent.run(pool);
   },
+  "aggregate.revenue_per_ticket": async () => {
+    await revenuePerTicket.run(pool);
+  },
   "aggregate.sales_by_day": async () => {
     await salesByDay.run(pool);
   },
@@ -42,6 +46,13 @@ const ops: Adapter["ops"] = {
     let cursor = 0;
     for (let page = 0; page < pages; page++) {
       const rows = await ticketsKeyset.run(pool, { cursor, page_size: pageSize });
+      cursor = rows.at(-1)?.id ?? 0;
+    }
+  },
+  "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
+    let cursor = 0;
+    for (let page = 0; page < pages; page++) {
+      const rows = await ticketsKeyset.run(pool, { cursor, page_size: largePageSize });
       cursor = rows.at(-1)?.id ?? 0;
     }
   },

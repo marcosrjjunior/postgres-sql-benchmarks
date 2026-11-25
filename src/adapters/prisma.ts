@@ -25,6 +25,10 @@ export default {
         from events e join tickets t on t.event_id = e.id
         group by e.id, e.title order by revenue desc`;
     },
+    "aggregate.revenue_per_ticket": async () => {
+      await prisma.$queryRaw`select e.id, e.title, t.id as ticket_id, t.price_cents
+        from events e join tickets t on t.event_id = e.id`;
+    },
     "aggregate.sales_by_day": async () => {
       await prisma.$queryRaw`select date_trunc('day', t.created_at) as day, count(t.id)::int as tickets, sum(t.price_cents)::int as revenue
         from tickets t where t.status <> 'refunded'
@@ -37,6 +41,18 @@ export default {
           where: { id: { gt: cursor } },
           orderBy: { id: "asc" },
           take: pageSize,
+          select: { id: true, patronId: true, eventId: true, zone: true, priceCents: true },
+        });
+        cursor = rows.at(-1)?.id ?? 0;
+      }
+    },
+    "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
+      let cursor = 0;
+      for (let page = 0; page < pages; page++) {
+        const rows = await prisma.ticket.findMany({
+          where: { id: { gt: cursor } },
+          orderBy: { id: "asc" },
+          take: largePageSize,
           select: { id: true, patronId: true, eventId: true, zone: true, priceCents: true },
         });
         cursor = rows.at(-1)?.id ?? 0;

@@ -20,6 +20,13 @@ from events e join tickets t on t.event_id = e.id
 group by e.id, e.title order by revenue desc`,
   },
   {
+    id: "aggregate.revenue_per_ticket",
+    group: "Aggregates",
+    description: "join with every ticket returned as its own row (no GROUP BY, ~50k rows)",
+    query: `select e.id, e.title, t.id as ticket_id, t.price_cents
+from events e join tickets t on t.event_id = e.id`,
+  },
+  {
     id: "aggregate.sales_by_day",
     group: "Aggregates",
     description: "tickets and revenue per day, excluding refunds",
@@ -31,6 +38,12 @@ group by day order by day`,
     id: "paginate.tickets_keyset",
     group: "Aggregates",
     description: "20 keyset pages of 100 tickets",
+    query: "select id, patron_id, event_id, zone, price_cents from tickets where id > $1 order by id limit $2",
+  },
+  {
+    id: "paginate.tickets_keyset_large",
+    group: "Aggregates",
+    description: "20 keyset pages of 1,000 tickets (20k rows)",
     query: "select id, patron_id, event_id, zone, price_cents from tickets where id > $1 order by id limit $2",
   },
   {

@@ -21,6 +21,7 @@ export interface Params {
   searchTerms: string[];
   purchases: Purchase[];
   pageSize: number;
+  largePageSize: number;
   pages: number;
   newPatrons(count: number): NewPatron[];
   syncPatrons: NewPatron[];

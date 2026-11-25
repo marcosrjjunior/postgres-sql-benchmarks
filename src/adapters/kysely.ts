@@ -53,6 +53,13 @@ export default {
         .orderBy("revenue", "desc")
         .execute();
     },
+    "aggregate.revenue_per_ticket": async () => {
+      await db
+        .selectFrom("events as e")
+        .innerJoin("tickets as t", "t.event_id", "e.id")
+        .select(["e.id", "e.title", "t.id as ticket_id", "t.price_cents"])
+        .execute();
+    },
     "aggregate.sales_by_day": async () => {
       const day = sql<Date>`date_trunc('day', t.created_at)`;
       await db
@@ -73,6 +80,19 @@ export default {
           .where("id", ">", cursor)
           .orderBy("id")
           .limit(pageSize)
+          .execute();
+        cursor = rows.at(-1)?.id ?? 0;
+      }
+    },
+    "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
+      let cursor = 0;
+      for (let page = 0; page < pages; page++) {
+        const rows = await db
+          .selectFrom("tickets")
+          .select(["id", "patron_id", "event_id", "zone", "price_cents"])
+          .where("id", ">", cursor)
+          .orderBy("id")
+          .limit(largePageSize)
           .execute();
         cursor = rows.at(-1)?.id ?? 0;
       }

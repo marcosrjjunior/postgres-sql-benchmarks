@@ -16,6 +16,10 @@ const ops: Adapter["ops"] = {
               from events e join tickets t on t.event_id = e.id
               group by e.id, e.title order by revenue desc`;
   },
+  "aggregate.revenue_per_ticket": async () => {
+    await sql`select e.id, e.title, t.id as ticket_id, t.price_cents
+              from events e join tickets t on t.event_id = e.id`;
+  },
   "aggregate.sales_by_day": async () => {
     await sql`select date_trunc('day', t.created_at) as day, count(t.id) as tickets, sum(t.price_cents) as revenue
               from tickets t where t.status <> 'refunded'
@@ -26,6 +30,14 @@ const ops: Adapter["ops"] = {
     for (let page = 0; page < pages; page++) {
       const rows = await sql`select id, patron_id, event_id, zone, price_cents from tickets
                              where id > ${cursor} order by id limit ${pageSize}`;
+      cursor = rows.at(-1)?.id ?? 0;
+    }
+  },
+  "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
+    let cursor = 0;
+    for (let page = 0; page < pages; page++) {
+      const rows = await sql`select id, patron_id, event_id, zone, price_cents from tickets
+                             where id > ${cursor} order by id limit ${largePageSize}`;
       cursor = rows.at(-1)?.id ?? 0;
     }
   },
