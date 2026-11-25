@@ -1,6 +1,6 @@
 # PostgreSQL client and ORM benchmarks
 
-Compares PostgreSQL clients and ORMs on a small ticketing schema (patrons, events, tickets, payments, access scans). Every adapter runs the same scenarios against its own fresh database, in its own process.
+Compares PostgreSQL clients, query builders, and ORMs on a small ticketing schema (patrons, events, tickets, payments, access scans). Every adapter runs the same scenarios against its own fresh database, in its own process.
 
 Runtime: [Bun](https://bun.sh). Timing: [mitata](https://github.com/evanwashere/mitata).
 
