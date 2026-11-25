@@ -8,18 +8,20 @@ const RESULTS_END = "<!-- results:end -->";
 const ADAPTERS_START = "<!-- adapters:start -->";
 const ADAPTERS_END = "<!-- adapters:end -->";
 
-const ADAPTERS: { name: string; library: string; packages: string[] }[] = [
-  { name: "pg", library: "node-postgres (`pg`) with a pool", packages: ["pg"] },
-  { name: "bun-sql", library: "Bun's built-in `SQL` driver", packages: ["bun"] },
-  { name: "kysely", library: "Kysely query builder, `jsonArrayFrom` helper for nested data", packages: ["kysely", "pg"] },
-  { name: "kysely-bun-sql", library: "Kysely on Bun's SQL driver, through `kysely-bun-sql`", packages: ["kysely", "kysely-bun-sql", "bun"] },
-  { name: "reylo", library: "Reylo: SQL files imported as typed queries, run on `pg` (`src/adapters/reylo/*.sql`)", packages: ["reylo", "pg"] },
-  { name: "reylo-bun-sql", library: "Reylo's SQL files, run on Bun's SQL driver", packages: ["reylo", "bun"] },
-  { name: "drizzle", library: "Drizzle ORM on `pg`, with relational queries", packages: ["drizzle-orm", "pg"] },
-  { name: "drizzle-bun-sql", library: "Drizzle ORM on Bun's SQL driver, with relational queries", packages: ["drizzle-orm", "bun"] },
-  { name: "knex", library: "Knex query builder", packages: ["knex", "pg"] },
-  { name: "prisma", library: "Prisma with `@prisma/adapter-pg`", packages: ["@prisma/client", "@prisma/adapter-pg", "pg"] },
+const ADAPTERS: { name: string; label: string; library: string; packages: string[] }[] = [
+  { name: "pg", label: "pg (pg)", library: "node-postgres (`pg`) with a pool", packages: ["pg"] },
+  { name: "bun-sql", label: "bun (bun-sql)", library: "Bun's built-in `SQL` driver", packages: ["bun"] },
+  { name: "kysely", label: "kysely (pg)", library: "Kysely query builder, `jsonArrayFrom` helper for nested data", packages: ["kysely", "pg"] },
+  { name: "kysely-bun-sql", label: "kysely (bun-sql)", library: "Kysely on Bun's SQL driver, through `kysely-bun-sql`", packages: ["kysely", "kysely-bun-sql", "bun"] },
+  { name: "reylo", label: "reylo (pg)", library: "Reylo: SQL files imported as typed queries, run on `pg` (`src/adapters/reylo/*.sql`)", packages: ["reylo", "pg"] },
+  { name: "reylo-bun-sql", label: "reylo (bun-sql)", library: "Reylo's SQL files, run on Bun's SQL driver", packages: ["reylo", "bun"] },
+  { name: "drizzle", label: "drizzle (pg)", library: "Drizzle ORM on `pg`, with relational queries", packages: ["drizzle-orm", "pg"] },
+  { name: "drizzle-bun-sql", label: "drizzle (bun-sql)", library: "Drizzle ORM on Bun's SQL driver, with relational queries", packages: ["drizzle-orm", "bun"] },
+  { name: "knex", label: "knex (pg)", library: "Knex query builder", packages: ["knex", "pg"] },
+  { name: "prisma", label: "prisma (pg)", library: "Prisma with `@prisma/adapter-pg`", packages: ["@prisma/client", "@prisma/adapter-pg", "pg"] },
 ];
+
+const label = (name: string) => ADAPTERS.find((a) => a.name === name)?.label ?? name;
 
 async function packageVersion(name: string) {
   if (name === "bun") return Bun.version;
@@ -31,7 +33,7 @@ export async function adaptersTable() {
   const lines = ["| Name | Library | Versions |", "| --- | --- | --- |"];
   for (const adapter of ADAPTERS) {
     const versions = await Promise.all(adapter.packages.map(async (p) => `\`${p}:${await packageVersion(p)}\``));
-    lines.push(`| \`${adapter.name}\` | ${adapter.library} | ${versions.join(", ")} |`);
+    lines.push(`| \`${adapter.label}\` | ${adapter.library} | ${versions.join(", ")} |`);
   }
   return lines.join("\n");
 }
@@ -138,13 +140,13 @@ export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
     lines.push("| adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |", "| --- | --- | --- | --- | --- | --- |");
     for (const row of rows) {
       if (row.error) {
-        lines.push(`| ${row.adapter} | error: ${row.error} | | | | |`);
+        lines.push(`| ${label(row.adapter)} | error: ${row.error} | | | | |`);
         continue;
       }
       const ratio = row.avgMs && fastest?.avgMs ? `${(row.avgMs / fastest.avgMs).toFixed(2)}x` : "-";
       const tie = tiedWithFastest(row) ? " (tie)" : "";
       const range = `${fmt(row.minAvgMs)} – ${fmt(row.maxAvgMs)}`;
-      lines.push(`| ${row.adapter} | ${fmt(row.avgMs)} | ${range} | ${fmt(row.p75Ms)} | ${fmt(row.p99Ms)} | ${ratio}${tie} |`);
+      lines.push(`| ${label(row.adapter)} | ${fmt(row.avgMs)} | ${range} | ${fmt(row.p75Ms)} | ${fmt(row.p99Ms)} | ${ratio}${tie} |`);
     }
     lines.push("");
   }
@@ -166,7 +168,7 @@ export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
   );
   for (const s of summary) {
     const avgRank = Number.isFinite(s.avgRank) ? s.avgRank.toFixed(1) : "-";
-    lines.push(`| ${s.adapter} | ${avgRank} | ${s.completed}/${SCENARIOS.length} |`);
+    lines.push(`| ${label(s.adapter)} | ${avgRank} | ${s.completed}/${SCENARIOS.length} |`);
   }
   lines.push(
     "",
@@ -180,7 +182,7 @@ export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
     .map(([adapter, { wins, matchups }]) => ({ adapter, wins, matchups, rate: matchups ? wins / matchups : 0 }))
     .sort((a, b) => b.rate - a.rate);
   for (const s of headToHeadRows) {
-    lines.push(`| ${s.adapter} | ${s.wins} | ${s.matchups} | ${(s.rate * 100).toFixed(1)}% |`);
+    lines.push(`| ${label(s.adapter)} | ${s.wins} | ${s.matchups} | ${(s.rate * 100).toFixed(1)}% |`);
   }
   lines.push(
     "",
@@ -192,7 +194,7 @@ export async function writeReport(runs: AdapterResult[][], meta: RunMeta) {
   );
   const maxPoints = SCENARIOS.length * adapters.length;
   for (const [adapter, total] of [...points].sort((a, b) => b[1] - a[1])) {
-    lines.push(`| ${adapter} | ${total} | ${maxPoints} |`);
+    lines.push(`| ${label(adapter)} | ${total} | ${maxPoints} |`);
   }
   lines.push("");
 
