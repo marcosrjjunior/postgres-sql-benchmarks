@@ -1,8 +1,8 @@
 export const SIZES = {
-  patrons: 5_000,
-  events: 200,
-  tickets: 50_000,
-  scans: 300_000,
+  patrons: 1_000_000,
+  events: 500_000,
+  tickets: 300_000,
+  scans: 1_500_000,
 };
 
 export const FIRST_NAMES = [
