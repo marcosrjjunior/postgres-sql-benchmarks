@@ -27,7 +27,7 @@ Runtime: [Bun](https://bun.sh). Timing: [mitata](https://github.com/evanwashere/
 
 <!-- results:start -->
 
-Run on 2026-11-26
+Run on 2026-11-28
 
 - Machine: Apple M6 (darwin arm64)
 - Bun: 1.4.5
@@ -44,16 +44,16 @@ select * from patrons where id = $1
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 822.4 µs | 821.1 µs – 830.4 µs | 806.3 µs | 1.70 ms | 1.00x |
-| reylo (bun-sql) | 871.0 µs | 860.4 µs – 872.4 µs | 880.0 µs | 1.83 ms | 1.06x |
-| kysely (bun-sql) | 1.02 ms | 1.01 ms – 1.02 ms | 1.01 ms | 1.83 ms | 1.24x |
-| drizzle (bun-sql) | 1.14 ms | 1.14 ms – 1.17 ms | 1.17 ms | 2.19 ms | 1.39x |
-| pg (pg) | 1.16 ms | 1.16 ms – 1.17 ms | 1.17 ms | 2.26 ms | 1.41x |
-| reylo (pg) | 1.29 ms | 1.29 ms – 1.29 ms | 1.32 ms | 2.73 ms | 1.57x |
-| kysely (pg) | 1.30 ms | 1.29 ms – 1.31 ms | 1.33 ms | 2.69 ms | 1.58x |
-| knex (pg) | 1.39 ms | 1.38 ms – 1.40 ms | 1.46 ms | 2.91 ms | 1.70x |
-| drizzle (pg) | 1.53 ms | 1.53 ms – 1.55 ms | 1.60 ms | 3.06 ms | 1.86x |
-| prisma (pg) | 1.82 ms | 1.81 ms – 1.83 ms | 1.89 ms | 3.60 ms | 2.21x |
+| bun (bun-sql) | 846.2 µs | 830.4 µs – 919.2 µs | 837.3 µs | 1.74 ms | 1.00x |
+| reylo (bun-sql) | 893.5 µs | 867.4 µs – 938.2 µs | 913.5 µs | 1.83 ms | 1.06x (tie) |
+| kysely (bun-sql) | 1.07 ms | 1.02 ms – 1.13 ms | 1.09 ms | 1.88 ms | 1.27x |
+| drizzle (bun-sql) | 1.16 ms | 1.16 ms – 1.22 ms | 1.18 ms | 2.35 ms | 1.37x |
+| pg (pg) | 1.26 ms | 1.25 ms – 1.27 ms | 1.29 ms | 2.43 ms | 1.49x |
+| reylo (pg) | 1.35 ms | 1.34 ms – 1.37 ms | 1.38 ms | 2.71 ms | 1.59x |
+| kysely (pg) | 1.40 ms | 1.38 ms – 1.53 ms | 1.45 ms | 2.76 ms | 1.65x |
+| knex (pg) | 1.46 ms | 1.40 ms – 1.49 ms | 1.51 ms | 2.99 ms | 1.72x |
+| drizzle (pg) | 1.63 ms | 1.58 ms – 1.64 ms | 1.69 ms | 3.08 ms | 1.93x |
+| prisma (pg) | 1.90 ms | 1.88 ms – 2.03 ms | 1.96 ms | 3.69 ms | 2.24x |
 
 ### read.events_list
 200 events ordered by start date
@@ -64,16 +64,16 @@ select * from events order by starts_at limit 200
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 7.52 ms | 7.43 ms – 7.75 ms | 7.60 ms | 8.52 ms | 1.00x |
-| reylo (pg) | 7.62 ms | 7.59 ms – 7.66 ms | 7.65 ms | 8.30 ms | 1.01x (tie) |
-| pg (pg) | 7.68 ms | 7.63 ms – 7.73 ms | 7.68 ms | 8.50 ms | 1.02x (tie) |
-| kysely (bun-sql) | 7.70 ms | 7.61 ms – 7.74 ms | 7.66 ms | 8.82 ms | 1.02x (tie) |
-| knex (pg) | 7.77 ms | 7.69 ms – 7.90 ms | 7.83 ms | 8.58 ms | 1.03x (tie) |
-| drizzle (bun-sql) | 7.78 ms | 7.75 ms – 7.97 ms | 7.87 ms | 8.55 ms | 1.03x (tie) |
-| kysely (pg) | 7.82 ms | 7.77 ms – 8.13 ms | 7.86 ms | 8.47 ms | 1.04x |
-| reylo (bun-sql) | 7.91 ms | 7.84 ms – 7.91 ms | 7.96 ms | 8.49 ms | 1.05x |
-| drizzle (pg) | 7.94 ms | 7.88 ms – 7.98 ms | 8.08 ms | 8.50 ms | 1.06x |
-| prisma (pg) | 8.10 ms | 8.00 ms – 8.19 ms | 8.19 ms | 8.77 ms | 1.08x |
+| bun (bun-sql) | 7.72 ms | 7.57 ms – 8.38 ms | 7.82 ms | 8.68 ms | 1.00x |
+| drizzle (bun-sql) | 7.81 ms | 7.76 ms – 8.01 ms | 7.84 ms | 8.55 ms | 1.01x (tie) |
+| pg (pg) | 7.85 ms | 7.83 ms – 8.23 ms | 7.86 ms | 8.96 ms | 1.02x (tie) |
+| kysely (bun-sql) | 7.89 ms | 7.82 ms – 8.42 ms | 7.90 ms | 9.41 ms | 1.02x (tie) |
+| kysely (pg) | 7.91 ms | 7.90 ms – 8.79 ms | 8.00 ms | 9.12 ms | 1.02x (tie) |
+| reylo (bun-sql) | 8.00 ms | 7.88 ms – 8.19 ms | 8.10 ms | 8.42 ms | 1.04x (tie) |
+| knex (pg) | 8.04 ms | 7.97 ms – 8.06 ms | 8.03 ms | 8.80 ms | 1.04x (tie) |
+| reylo (pg) | 8.13 ms | 7.92 ms – 8.33 ms | 8.27 ms | 9.02 ms | 1.05x (tie) |
+| drizzle (pg) | 8.18 ms | 8.16 ms – 8.36 ms | 8.31 ms | 9.09 ms | 1.06x (tie) |
+| prisma (pg) | 8.23 ms | 8.05 ms – 8.35 ms | 8.37 ms | 8.78 ms | 1.07x (tie) |
 
 ### aggregate.revenue_per_event
 join + GROUP BY over all tickets
@@ -86,16 +86,16 @@ group by e.id, e.title order by revenue desc
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 189.08 ms | 188.26 ms – 193.80 ms | 190.40 ms | 192.47 ms | 1.00x |
-| kysely (bun-sql) | 195.02 ms | 194.10 ms – 195.77 ms | 195.65 ms | 200.22 ms | 1.03x |
-| knex (pg) | 199.17 ms | 196.67 ms – 199.96 ms | 203.49 ms | 207.83 ms | 1.05x |
-| pg (pg) | 199.60 ms | 199.47 ms – 201.93 ms | 203.33 ms | 206.26 ms | 1.06x |
-| kysely (pg) | 200.21 ms | 197.60 ms – 200.31 ms | 203.02 ms | 204.92 ms | 1.06x |
-| prisma (pg) | 200.96 ms | 200.23 ms – 201.87 ms | 204.92 ms | 206.44 ms | 1.06x |
-| reylo (pg) | 202.48 ms | 201.53 ms – 202.73 ms | 205.36 ms | 206.87 ms | 1.07x |
-| drizzle (bun-sql) | 205.41 ms | 204.85 ms – 205.73 ms | 206.97 ms | 208.41 ms | 1.09x |
-| drizzle (pg) | 208.16 ms | 207.44 ms – 209.32 ms | 210.48 ms | 211.74 ms | 1.10x |
-| reylo (bun-sql) | 208.74 ms | 206.80 ms – 209.39 ms | 209.28 ms | 214.21 ms | 1.10x |
+| bun (bun-sql) | 188.50 ms | 185.19 ms – 204.86 ms | 190.47 ms | 192.01 ms | 1.00x |
+| kysely (bun-sql) | 194.81 ms | 194.21 ms – 209.99 ms | 196.54 ms | 201.97 ms | 1.03x (tie) |
+| prisma (pg) | 200.00 ms | 199.25 ms – 209.54 ms | 203.80 ms | 210.28 ms | 1.06x (tie) |
+| pg (pg) | 202.33 ms | 197.77 ms – 215.05 ms | 206.47 ms | 215.31 ms | 1.07x (tie) |
+| knex (pg) | 203.09 ms | 200.59 ms – 214.63 ms | 208.40 ms | 210.51 ms | 1.08x (tie) |
+| drizzle (bun-sql) | 203.25 ms | 198.48 ms – 203.39 ms | 204.53 ms | 206.52 ms | 1.08x (tie) |
+| kysely (pg) | 203.68 ms | 201.05 ms – 205.76 ms | 204.13 ms | 211.47 ms | 1.08x (tie) |
+| reylo (pg) | 203.79 ms | 199.51 ms – 213.48 ms | 207.18 ms | 209.36 ms | 1.08x (tie) |
+| drizzle (pg) | 208.50 ms | 207.35 ms – 229.49 ms | 211.64 ms | 212.07 ms | 1.11x |
+| reylo (bun-sql) | 215.27 ms | 207.74 ms – 216.95 ms | 211.18 ms | 220.83 ms | 1.14x |
 
 ### aggregate.revenue_per_ticket
 join with every ticket returned as its own row (no GROUP BY, ~50k rows)
@@ -107,16 +107,16 @@ from events e join tickets t on t.event_id = e.id
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 100.08 ms | 99.91 ms – 107.74 ms | 100.89 ms | 101.13 ms | 1.00x |
-| kysely (bun-sql) | 108.31 ms | 106.84 ms – 108.57 ms | 108.42 ms | 109.72 ms | 1.08x (tie) |
-| knex (pg) | 109.35 ms | 107.43 ms – 113.96 ms | 110.31 ms | 110.97 ms | 1.09x (tie) |
-| kysely (pg) | 110.39 ms | 109.03 ms – 111.66 ms | 111.72 ms | 112.91 ms | 1.10x |
-| pg (pg) | 111.61 ms | 108.95 ms – 112.53 ms | 113.18 ms | 115.52 ms | 1.12x |
-| reylo (pg) | 111.95 ms | 111.53 ms – 112.96 ms | 113.29 ms | 115.45 ms | 1.12x |
-| prisma (pg) | 126.05 ms | 125.25 ms – 128.30 ms | 127.00 ms | 130.28 ms | 1.26x |
-| drizzle (bun-sql) | 130.57 ms | 129.81 ms – 131.66 ms | 130.97 ms | 132.12 ms | 1.30x |
-| drizzle (pg) | 140.67 ms | 136.25 ms – 144.90 ms | 142.86 ms | 144.44 ms | 1.41x |
-| reylo (bun-sql) | 148.48 ms | 147.83 ms – 149.01 ms | 150.07 ms | 152.47 ms | 1.48x |
+| bun (bun-sql) | 105.31 ms | 102.38 ms – 123.74 ms | 107.40 ms | 109.46 ms | 1.00x |
+| kysely (bun-sql) | 110.57 ms | 107.65 ms – 114.21 ms | 111.15 ms | 115.44 ms | 1.05x (tie) |
+| pg (pg) | 110.65 ms | 110.00 ms – 117.01 ms | 111.90 ms | 113.81 ms | 1.05x (tie) |
+| knex (pg) | 112.99 ms | 111.78 ms – 114.58 ms | 113.00 ms | 119.86 ms | 1.07x (tie) |
+| kysely (pg) | 113.97 ms | 111.62 ms – 118.26 ms | 116.64 ms | 119.60 ms | 1.08x (tie) |
+| reylo (pg) | 114.03 ms | 113.40 ms – 117.14 ms | 115.38 ms | 117.67 ms | 1.08x (tie) |
+| drizzle (bun-sql) | 130.38 ms | 129.81 ms – 134.13 ms | 130.98 ms | 131.69 ms | 1.24x |
+| prisma (pg) | 133.11 ms | 128.34 ms – 135.66 ms | 131.96 ms | 145.58 ms | 1.26x |
+| drizzle (pg) | 143.29 ms | 142.16 ms – 143.51 ms | 144.21 ms | 148.35 ms | 1.36x |
+| reylo (bun-sql) | 148.83 ms | 147.69 ms – 177.67 ms | 152.02 ms | 155.99 ms | 1.41x |
 
 ### aggregate.sales_by_day
 tickets and revenue per day, excluding refunds
@@ -129,16 +129,16 @@ group by day order by day
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 52.69 ms | 52.57 ms – 52.94 ms | 52.72 ms | 52.77 ms | 1.00x |
-| reylo (pg) | 53.15 ms | 52.96 ms – 53.18 ms | 53.17 ms | 53.35 ms | 1.01x |
-| pg (pg) | 53.24 ms | 52.93 ms – 54.51 ms | 53.44 ms | 53.48 ms | 1.01x (tie) |
-| drizzle (pg) | 53.27 ms | 53.13 ms – 53.80 ms | 53.34 ms | 53.37 ms | 1.01x |
-| knex (pg) | 53.30 ms | 52.85 ms – 53.58 ms | 53.44 ms | 53.57 ms | 1.01x (tie) |
-| kysely (bun-sql) | 53.55 ms | 53.18 ms – 53.82 ms | 53.74 ms | 53.90 ms | 1.02x |
-| kysely (pg) | 53.58 ms | 53.56 ms – 54.00 ms | 53.78 ms | 54.32 ms | 1.02x |
-| reylo (bun-sql) | 53.63 ms | 53.04 ms – 53.81 ms | 53.92 ms | 54.20 ms | 1.02x |
-| prisma (pg) | 53.73 ms | 52.70 ms – 53.81 ms | 53.89 ms | 54.31 ms | 1.02x (tie) |
-| drizzle (bun-sql) | 53.80 ms | 53.57 ms – 54.16 ms | 53.91 ms | 54.04 ms | 1.02x |
+| drizzle (bun-sql) | 54.27 ms | 53.90 ms – 54.56 ms | 54.37 ms | 54.66 ms | 1.00x |
+| bun (bun-sql) | 54.36 ms | 54.17 ms – 56.27 ms | 54.32 ms | 54.68 ms | 1.00x (tie) |
+| reylo (bun-sql) | 54.46 ms | 53.32 ms – 54.76 ms | 54.56 ms | 54.76 ms | 1.00x (tie) |
+| prisma (pg) | 54.50 ms | 53.75 ms – 57.10 ms | 54.64 ms | 54.89 ms | 1.00x (tie) |
+| drizzle (pg) | 54.66 ms | 54.36 ms – 56.89 ms | 54.88 ms | 55.08 ms | 1.01x (tie) |
+| knex (pg) | 55.02 ms | 54.52 ms – 56.08 ms | 55.20 ms | 55.51 ms | 1.01x (tie) |
+| pg (pg) | 55.12 ms | 54.13 ms – 55.37 ms | 54.26 ms | 55.53 ms | 1.02x (tie) |
+| kysely (bun-sql) | 55.24 ms | 55.18 ms – 55.55 ms | 55.43 ms | 55.61 ms | 1.02x |
+| kysely (pg) | 55.36 ms | 53.95 ms – 55.65 ms | 55.25 ms | 56.81 ms | 1.02x (tie) |
+| reylo (pg) | 55.45 ms | 54.27 ms – 56.70 ms | 55.91 ms | 56.62 ms | 1.02x (tie) |
 
 ### paginate.tickets_keyset
 20 keyset pages of 100 tickets
@@ -149,16 +149,16 @@ select id, patron_id, event_id, zone, price_cents from tickets where id > $1 ord
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 1.03 ms | 1.02 ms – 1.09 ms | 1.01 ms | 1.80 ms | 1.00x |
-| kysely (bun-sql) | 1.16 ms | 1.15 ms – 1.16 ms | 1.14 ms | 1.91 ms | 1.12x |
-| pg (pg) | 1.33 ms | 1.33 ms – 1.36 ms | 1.32 ms | 2.36 ms | 1.29x |
-| drizzle (bun-sql) | 1.40 ms | 1.38 ms – 1.42 ms | 1.41 ms | 2.18 ms | 1.36x |
-| reylo (pg) | 1.42 ms | 1.42 ms – 1.44 ms | 1.41 ms | 2.15 ms | 1.38x |
-| kysely (pg) | 1.43 ms | 1.41 ms – 1.46 ms | 1.42 ms | 2.19 ms | 1.39x |
-| knex (pg) | 1.43 ms | 1.43 ms – 1.44 ms | 1.43 ms | 2.18 ms | 1.39x |
-| drizzle (pg) | 1.71 ms | 1.70 ms – 1.71 ms | 1.71 ms | 2.62 ms | 1.66x |
-| reylo (bun-sql) | 1.73 ms | 1.73 ms – 1.73 ms | 1.57 ms | 3.03 ms | 1.68x |
-| prisma (pg) | 1.85 ms | 1.84 ms – 1.86 ms | 1.85 ms | 2.58 ms | 1.80x |
+| bun (bun-sql) | 1.04 ms | 1.04 ms – 1.06 ms | 1.03 ms | 1.81 ms | 1.00x |
+| kysely (bun-sql) | 1.20 ms | 1.17 ms – 1.22 ms | 1.19 ms | 2.06 ms | 1.15x |
+| drizzle (bun-sql) | 1.41 ms | 1.41 ms – 1.51 ms | 1.41 ms | 2.15 ms | 1.35x |
+| pg (pg) | 1.41 ms | 1.39 ms – 1.44 ms | 1.42 ms | 2.49 ms | 1.36x |
+| reylo (pg) | 1.45 ms | 1.42 ms – 1.50 ms | 1.44 ms | 2.53 ms | 1.39x |
+| kysely (pg) | 1.48 ms | 1.45 ms – 1.54 ms | 1.47 ms | 2.20 ms | 1.42x |
+| knex (pg) | 1.48 ms | 1.45 ms – 1.55 ms | 1.47 ms | 2.12 ms | 1.42x |
+| reylo (bun-sql) | 1.74 ms | 1.73 ms – 1.99 ms | 1.58 ms | 3.19 ms | 1.67x |
+| drizzle (pg) | 1.75 ms | 1.72 ms – 1.76 ms | 1.77 ms | 2.59 ms | 1.68x |
+| prisma (pg) | 1.92 ms | 1.88 ms – 1.95 ms | 1.93 ms | 2.73 ms | 1.84x |
 
 ### paginate.tickets_keyset_large
 20 keyset pages of 1,000 tickets (20k rows)
@@ -169,16 +169,16 @@ select id, patron_id, event_id, zone, price_cents from tickets where id > $1 ord
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 3.85 ms | 3.83 ms – 3.89 ms | 3.87 ms | 4.05 ms | 1.00x |
-| kysely (bun-sql) | 4.04 ms | 4.03 ms – 4.04 ms | 4.09 ms | 4.81 ms | 1.05x |
-| pg (pg) | 5.57 ms | 5.57 ms – 5.64 ms | 5.66 ms | 5.81 ms | 1.45x |
-| kysely (pg) | 5.66 ms | 5.66 ms – 5.80 ms | 5.78 ms | 5.90 ms | 1.47x |
-| knex (pg) | 5.73 ms | 5.73 ms – 5.83 ms | 5.84 ms | 5.99 ms | 1.49x |
-| drizzle (bun-sql) | 5.86 ms | 5.85 ms – 5.88 ms | 5.91 ms | 6.09 ms | 1.52x |
-| reylo (pg) | 5.96 ms | 5.96 ms – 5.98 ms | 6.07 ms | 6.17 ms | 1.55x |
-| drizzle (pg) | 7.41 ms | 7.41 ms – 7.44 ms | 7.52 ms | 7.64 ms | 1.93x |
-| prisma (pg) | 8.78 ms | 8.74 ms – 8.79 ms | 8.86 ms | 9.01 ms | 2.28x |
-| reylo (bun-sql) | 12.03 ms | 11.90 ms – 12.16 ms | 13.76 ms | 18.03 ms | 3.12x |
+| bun (bun-sql) | 3.96 ms | 3.95 ms – 4.19 ms | 4.01 ms | 4.32 ms | 1.00x |
+| kysely (bun-sql) | 4.28 ms | 4.07 ms – 4.62 ms | 4.32 ms | 5.39 ms | 1.08x (tie) |
+| pg (pg) | 5.72 ms | 5.70 ms – 5.82 ms | 5.79 ms | 6.26 ms | 1.45x |
+| drizzle (bun-sql) | 5.90 ms | 5.86 ms – 6.02 ms | 5.97 ms | 6.09 ms | 1.49x |
+| knex (pg) | 5.95 ms | 5.75 ms – 6.43 ms | 6.10 ms | 6.58 ms | 1.50x |
+| reylo (pg) | 6.01 ms | 5.79 ms – 6.08 ms | 6.11 ms | 6.34 ms | 1.52x |
+| kysely (pg) | 6.57 ms | 5.76 ms – 6.61 ms | 6.95 ms | 7.69 ms | 1.66x |
+| drizzle (pg) | 7.50 ms | 7.49 ms – 7.53 ms | 7.60 ms | 7.81 ms | 1.89x |
+| prisma (pg) | 8.83 ms | 8.81 ms – 8.89 ms | 9.05 ms | 9.34 ms | 2.23x |
+| reylo (bun-sql) | 12.42 ms | 11.93 ms – 17.29 ms | 14.21 ms | 18.90 ms | 3.14x |
 
 ### search.fuzzy_patron
 20 Levenshtein searches (fuzzystrmatch)
@@ -190,16 +190,16 @@ where levenshtein(name, $1) <= 3 order by distance, id limit 10
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| pg (pg) | 849.18 ms | 824.77 ms – 855.65 ms | 851.00 ms | 851.51 ms | 1.00x |
-| reylo (pg) | 854.35 ms | 847.11 ms – 862.76 ms | 856.37 ms | 857.27 ms | 1.01x (tie) |
-| bun (bun-sql) | 854.46 ms | 838.53 ms – 861.71 ms | 856.54 ms | 857.24 ms | 1.01x (tie) |
-| kysely (bun-sql) | 854.84 ms | 850.04 ms – 860.15 ms | 855.91 ms | 858.22 ms | 1.01x (tie) |
-| knex (pg) | 858.25 ms | 842.48 ms – 884.85 ms | 859.48 ms | 862.46 ms | 1.01x (tie) |
-| kysely (pg) | 859.85 ms | 838.86 ms – 875.98 ms | 860.33 ms | 864.91 ms | 1.01x (tie) |
-| drizzle (bun-sql) | 865.01 ms | 862.89 ms – 867.22 ms | 866.83 ms | 867.75 ms | 1.02x |
-| reylo (bun-sql) | 865.85 ms | 858.00 ms – 868.81 ms | 865.98 ms | 870.22 ms | 1.02x |
-| prisma (pg) | 866.36 ms | 852.80 ms – 883.85 ms | 870.61 ms | 873.39 ms | 1.02x (tie) |
-| drizzle (pg) | 867.34 ms | 843.64 ms – 869.46 ms | 866.90 ms | 868.95 ms | 1.02x (tie) |
+| pg (pg) | 873.94 ms | 838.01 ms – 921.44 ms | 886.35 ms | 896.28 ms | 1.00x |
+| kysely (pg) | 877.46 ms | 854.27 ms – 969.28 ms | 882.56 ms | 888.20 ms | 1.00x (tie) |
+| drizzle (pg) | 886.50 ms | 866.70 ms – 1019.76 ms | 889.48 ms | 889.67 ms | 1.01x (tie) |
+| bun (bun-sql) | 887.55 ms | 845.31 ms – 964.47 ms | 893.63 ms | 905.10 ms | 1.02x (tie) |
+| reylo (pg) | 893.45 ms | 875.18 ms – 1006.29 ms | 901.28 ms | 910.35 ms | 1.02x (tie) |
+| reylo (bun-sql) | 897.56 ms | 878.18 ms – 1008.65 ms | 898.63 ms | 922.62 ms | 1.03x (tie) |
+| kysely (bun-sql) | 906.92 ms | 899.15 ms – 997.30 ms | 904.06 ms | 947.45 ms | 1.04x (tie) |
+| drizzle (bun-sql) | 907.70 ms | 890.65 ms – 988.55 ms | 922.12 ms | 941.35 ms | 1.04x (tie) |
+| prisma (pg) | 917.79 ms | 864.30 ms – 1010.42 ms | 926.80 ms | 933.97 ms | 1.05x (tie) |
+| knex (pg) | 942.63 ms | 868.21 ms – 992.58 ms | 967.36 ms | 988.12 ms | 1.08x (tie) |
 
 ### fetch.tickets_export
 all ~50k tickets joined with their event title, in one query
@@ -211,16 +211,38 @@ from tickets t join events e on e.id = t.event_id order by t.id
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 190.97 ms | 190.68 ms – 194.73 ms | 191.68 ms | 196.36 ms | 1.00x |
-| kysely (bun-sql) | 220.61 ms | 219.37 ms – 221.17 ms | 221.92 ms | 222.45 ms | 1.16x |
-| drizzle (bun-sql) | 267.50 ms | 267.29 ms – 267.92 ms | 269.10 ms | 270.19 ms | 1.40x |
-| reylo (pg) | 276.37 ms | 275.64 ms – 283.30 ms | 281.04 ms | 282.19 ms | 1.45x |
-| pg (pg) | 304.58 ms | 303.28 ms – 304.80 ms | 307.93 ms | 309.54 ms | 1.59x |
-| knex (pg) | 306.19 ms | 303.52 ms – 344.70 ms | 309.94 ms | 312.12 ms | 1.60x |
-| kysely (pg) | 308.80 ms | 305.71 ms – 309.77 ms | 311.54 ms | 314.95 ms | 1.62x |
-| drizzle (pg) | 323.81 ms | 320.79 ms – 334.36 ms | 327.09 ms | 330.05 ms | 1.70x |
-| reylo (bun-sql) | 327.51 ms | 326.11 ms – 338.84 ms | 330.49 ms | 335.30 ms | 1.72x |
-| prisma (pg) | 690.84 ms | 685.41 ms – 700.14 ms | 695.65 ms | 705.18 ms | 3.62x |
+| bun (bun-sql) | 207.03 ms | 197.65 ms – 209.69 ms | 201.74 ms | 217.05 ms | 1.00x |
+| kysely (bun-sql) | 229.91 ms | 226.79 ms – 233.87 ms | 235.01 ms | 241.11 ms | 1.11x |
+| reylo (pg) | 278.18 ms | 273.09 ms – 280.41 ms | 280.46 ms | 286.23 ms | 1.34x |
+| drizzle (bun-sql) | 278.51 ms | 274.98 ms – 290.17 ms | 279.95 ms | 286.40 ms | 1.35x |
+| pg (pg) | 307.46 ms | 304.17 ms – 323.29 ms | 309.87 ms | 315.39 ms | 1.49x |
+| kysely (pg) | 311.96 ms | 308.54 ms – 314.95 ms | 316.90 ms | 323.70 ms | 1.51x |
+| knex (pg) | 315.30 ms | 306.20 ms – 326.91 ms | 318.78 ms | 323.88 ms | 1.52x |
+| drizzle (pg) | 323.24 ms | 322.59 ms – 358.04 ms | 323.59 ms | 343.83 ms | 1.56x |
+| reylo (bun-sql) | 328.78 ms | 327.83 ms – 337.28 ms | 331.79 ms | 346.16 ms | 1.59x |
+| prisma (pg) | 704.78 ms | 702.48 ms – 721.43 ms | 713.28 ms | 720.57 ms | 3.40x |
+
+### join.patrons_tickets_events
+patrons joined with their tickets and each ticket's event, one row per ticket (~50k rows)
+
+```sql
+select p.id as patron_id, p.name, t.id as ticket_id, t.price_cents, e.id as event_id, e.title
+from patrons p join tickets t on t.patron_id = p.id
+join events e on e.id = t.event_id
+```
+
+| adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
+| --- | --- | --- | --- | --- | --- |
+| kysely (bun-sql) | 90.02 ms | 87.00 ms – 104.24 ms | 91.37 ms | 92.26 ms | 1.00x |
+| bun (bun-sql) | 99.12 ms | 93.67 ms – 116.56 ms | 100.40 ms | 108.54 ms | 1.10x (tie) |
+| drizzle (bun-sql) | 127.91 ms | 127.05 ms – 147.76 ms | 128.68 ms | 129.49 ms | 1.42x |
+| knex (pg) | 128.55 ms | 127.09 ms – 128.57 ms | 130.24 ms | 133.19 ms | 1.43x |
+| kysely (pg) | 128.58 ms | 127.67 ms – 135.94 ms | 131.60 ms | 135.40 ms | 1.43x |
+| pg (pg) | 131.34 ms | 122.42 ms – 132.17 ms | 133.05 ms | 138.77 ms | 1.46x |
+| reylo (pg) | 132.76 ms | 123.49 ms – 139.59 ms | 137.74 ms | 137.89 ms | 1.47x |
+| prisma (pg) | 137.73 ms | 136.21 ms – 138.20 ms | 139.51 ms | 147.81 ms | 1.53x |
+| reylo (bun-sql) | 160.31 ms | 155.67 ms – 166.81 ms | 163.54 ms | 165.17 ms | 1.78x |
+| drizzle (pg) | 166.32 ms | 160.30 ms – 180.16 ms | 164.14 ms | 188.39 ms | 1.85x |
 
 ### nplus1.events_tickets
 1 + 20 queries: events, then tickets per event
@@ -233,16 +255,16 @@ select * from tickets where event_id = $1
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 377.3 µs | 374.0 µs – 462.7 µs | 376.5 µs | 697.7 µs | 1.00x |
-| reylo (bun-sql) | 446.0 µs | 443.1 µs – 455.1 µs | 437.5 µs | 903.0 µs | 1.18x (tie) |
-| kysely (bun-sql) | 454.4 µs | 453.6 µs – 454.7 µs | 453.8 µs | 615.5 µs | 1.20x (tie) |
-| drizzle (bun-sql) | 562.1 µs | 561.4 µs – 563.8 µs | 568.1 µs | 736.7 µs | 1.49x |
-| pg (pg) | 582.2 µs | 582.1 µs – 599.4 µs | 581.8 µs | 1.20 ms | 1.54x |
-| reylo (pg) | 615.0 µs | 613.1 µs – 619.0 µs | 608.7 µs | 1.24 ms | 1.63x |
-| kysely (pg) | 618.5 µs | 611.6 µs – 628.1 µs | 609.3 µs | 1.22 ms | 1.64x |
-| knex (pg) | 648.9 µs | 647.2 µs – 658.2 µs | 646.4 µs | 1.23 ms | 1.72x |
-| drizzle (pg) | 812.0 µs | 807.3 µs – 813.8 µs | 810.2 µs | 1.50 ms | 2.15x |
-| prisma (pg) | 916.2 µs | 908.8 µs – 1.05 ms | 902.0 µs | 2.16 ms | 2.43x |
+| bun (bun-sql) | 402.4 µs | 376.3 µs – 544.0 µs | 402.7 µs | 745.2 µs | 1.00x |
+| reylo (bun-sql) | 442.8 µs | 436.0 µs – 444.6 µs | 446.1 µs | 810.1 µs | 1.10x (tie) |
+| kysely (bun-sql) | 465.9 µs | 459.1 µs – 469.2 µs | 469.0 µs | 638.8 µs | 1.16x (tie) |
+| drizzle (bun-sql) | 584.7 µs | 575.9 µs – 688.0 µs | 597.9 µs | 764.0 µs | 1.45x |
+| pg (pg) | 628.0 µs | 616.3 µs – 642.0 µs | 632.7 µs | 1.20 ms | 1.56x |
+| kysely (pg) | 636.6 µs | 635.5 µs – 712.1 µs | 634.0 µs | 1.23 ms | 1.58x |
+| knex (pg) | 667.4 µs | 666.1 µs – 689.6 µs | 675.9 µs | 1.26 ms | 1.66x |
+| reylo (pg) | 693.6 µs | 622.0 µs – 717.9 µs | 719.9 µs | 1.29 ms | 1.72x |
+| prisma (pg) | 861.1 µs | 853.3 µs – 867.5 µs | 859.0 µs | 1.75 ms | 2.14x |
+| drizzle (pg) | 916.7 µs | 820.9 µs – 977.3 µs | 985.9 µs | 1.57 ms | 2.28x |
 
 ### eager.events_tickets
 1 query: 20 events joined with their tickets
@@ -255,16 +277,16 @@ where e.id = any($1::int[])
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 43.8 µs | 42.5 µs – 57.4 µs | 43.9 µs | 57.7 µs | 1.00x |
-| reylo (bun-sql) | 54.8 µs | 54.2 µs – 55.2 µs | 53.5 µs | 70.8 µs | 1.25x (tie) |
-| kysely (bun-sql) | 65.9 µs | 65.8 µs – 67.1 µs | 65.7 µs | 92.0 µs | 1.50x |
-| pg (pg) | 77.4 µs | 75.6 µs – 81.2 µs | 78.0 µs | 93.3 µs | 1.77x |
-| reylo (pg) | 81.1 µs | 81.1 µs – 81.1 µs | 81.4 µs | 98.0 µs | 1.85x |
-| knex (pg) | 88.2 µs | 87.3 µs – 90.2 µs | 88.6 µs | 113.0 µs | 2.01x |
-| kysely (pg) | 94.7 µs | 94.5 µs – 95.8 µs | 95.0 µs | 123.8 µs | 2.16x |
-| drizzle (bun-sql) | 104.2 µs | 103.7 µs – 104.2 µs | 104.4 µs | 190.5 µs | 2.38x |
-| prisma (pg) | 137.9 µs | 137.8 µs – 149.0 µs | 139.2 µs | 180.8 µs | 3.15x |
-| drizzle (pg) | 139.3 µs | 138.1 µs – 141.0 µs | 140.5 µs | 243.9 µs | 3.18x |
+| bun (bun-sql) | 44.7 µs | 42.9 µs – 65.9 µs | 44.5 µs | 82.6 µs | 1.00x |
+| reylo (bun-sql) | 57.5 µs | 54.3 µs – 58.1 µs | 55.6 µs | 120.4 µs | 1.29x (tie) |
+| kysely (bun-sql) | 68.0 µs | 66.4 µs – 69.7 µs | 68.3 µs | 116.3 µs | 1.52x |
+| pg (pg) | 78.4 µs | 77.3 µs – 80.4 µs | 79.0 µs | 135.6 µs | 1.75x |
+| reylo (pg) | 84.6 µs | 80.9 µs – 93.1 µs | 84.4 µs | 173.2 µs | 1.89x |
+| knex (pg) | 89.7 µs | 89.2 µs – 89.8 µs | 90.9 µs | 114.8 µs | 2.01x |
+| kysely (pg) | 96.0 µs | 95.9 µs – 105.2 µs | 97.3 µs | 167.0 µs | 2.15x |
+| drizzle (bun-sql) | 104.4 µs | 104.4 µs – 124.2 µs | 105.7 µs | 192.3 µs | 2.34x |
+| prisma (pg) | 134.8 µs | 134.2 µs – 136.0 µs | 135.8 µs | 201.3 µs | 3.02x |
+| drizzle (pg) | 159.4 µs | 144.1 µs – 167.4 µs | 162.1 µs | 340.6 µs | 3.57x |
 
 ### json.patron_tickets
 50 patrons with tickets as a json_agg array
@@ -279,16 +301,16 @@ where p.id = $1 group by p.id
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 983.5 µs | 979.0 µs – 1.14 ms | 988.0 µs | 1.08 ms | 1.00x |
-| reylo (bun-sql) | 1.04 ms | 1.04 ms – 1.08 ms | 1.04 ms | 1.20 ms | 1.06x (tie) |
-| kysely (bun-sql) | 1.28 ms | 1.27 ms – 1.29 ms | 1.29 ms | 1.52 ms | 1.30x |
-| pg (pg) | 2.14 ms | 2.11 ms – 2.18 ms | 2.16 ms | 2.31 ms | 2.17x |
-| drizzle (bun-sql) | 2.15 ms | 2.14 ms – 2.16 ms | 2.22 ms | 2.50 ms | 2.19x |
-| reylo (pg) | 2.17 ms | 2.17 ms – 2.17 ms | 2.18 ms | 2.34 ms | 2.21x |
-| kysely (pg) | 2.36 ms | 2.36 ms – 2.37 ms | 2.37 ms | 2.56 ms | 2.40x |
-| knex (pg) | 2.40 ms | 2.39 ms – 2.40 ms | 2.41 ms | 2.69 ms | 2.44x |
-| drizzle (pg) | 3.33 ms | 3.31 ms – 3.40 ms | 3.40 ms | 3.69 ms | 3.39x |
-| prisma (pg) | 3.80 ms | 3.78 ms – 3.88 ms | 3.83 ms | 4.22 ms | 3.87x |
+| bun (bun-sql) | 1.06 ms | 988.7 µs – 1.33 ms | 1.05 ms | 1.79 ms | 1.00x |
+| reylo (bun-sql) | 1.08 ms | 1.04 ms – 1.25 ms | 1.09 ms | 1.43 ms | 1.02x (tie) |
+| kysely (bun-sql) | 1.35 ms | 1.32 ms – 1.38 ms | 1.38 ms | 1.64 ms | 1.27x (tie) |
+| drizzle (bun-sql) | 2.18 ms | 2.14 ms – 2.50 ms | 2.24 ms | 2.50 ms | 2.05x |
+| pg (pg) | 2.19 ms | 2.18 ms – 2.22 ms | 2.22 ms | 2.58 ms | 2.06x |
+| reylo (pg) | 2.32 ms | 2.18 ms – 2.54 ms | 2.37 ms | 2.97 ms | 2.19x |
+| knex (pg) | 2.46 ms | 2.44 ms – 2.48 ms | 2.50 ms | 2.84 ms | 2.31x |
+| kysely (pg) | 2.63 ms | 2.41 ms – 2.66 ms | 2.69 ms | 3.33 ms | 2.47x |
+| prisma (pg) | 3.38 ms | 3.38 ms – 3.50 ms | 3.50 ms | 3.97 ms | 3.18x |
+| drizzle (pg) | 3.48 ms | 3.35 ms – 3.73 ms | 3.56 ms | 4.41 ms | 3.28x |
 
 ### write.insert_patrons
 bulk insert of 200 patrons
@@ -299,16 +321,16 @@ insert into patrons (name, email) select * from unnest($1::text[], $2::text[])
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| pg (pg) | 929.2 µs | 928.7 µs – 932.0 µs | 1.05 ms | 1.17 ms | 1.00x |
-| bun (bun-sql) | 930.0 µs | 923.1 µs – 1.05 ms | 1.04 ms | 1.17 ms | 1.00x (tie) |
-| knex (pg) | 1.10 ms | 1.05 ms – 1.11 ms | 1.33 ms | 1.59 ms | 1.19x |
-| reylo (bun-sql) | 1.17 ms | 1.16 ms – 1.21 ms | 1.46 ms | 1.81 ms | 1.26x |
-| reylo (pg) | 1.19 ms | 1.12 ms – 1.26 ms | 1.42 ms | 1.89 ms | 1.28x |
-| kysely (pg) | 1.25 ms | 1.17 ms – 1.30 ms | 1.67 ms | 1.99 ms | 1.34x |
-| kysely (bun-sql) | 1.26 ms | 1.19 ms – 1.27 ms | 1.63 ms | 2.07 ms | 1.36x |
-| drizzle (bun-sql) | 1.58 ms | 1.57 ms – 1.64 ms | 1.88 ms | 3.84 ms | 1.70x |
-| drizzle (pg) | 1.90 ms | 1.84 ms – 2.11 ms | 2.37 ms | 4.26 ms | 2.05x |
-| prisma (pg) | 3.89 ms | 3.55 ms – 4.09 ms | 5.10 ms | 8.05 ms | 4.19x |
+| pg (pg) | 921.5 µs | 901.5 µs – 934.1 µs | 1.02 ms | 1.17 ms | 1.00x |
+| bun (bun-sql) | 982.1 µs | 907.2 µs – 1.05 ms | 1.09 ms | 1.30 ms | 1.07x (tie) |
+| reylo (bun-sql) | 1.11 ms | 1.11 ms – 1.14 ms | 1.39 ms | 1.79 ms | 1.21x |
+| reylo (pg) | 1.11 ms | 1.11 ms – 1.15 ms | 1.32 ms | 1.75 ms | 1.21x |
+| knex (pg) | 1.20 ms | 1.08 ms – 1.25 ms | 1.37 ms | 1.82 ms | 1.30x |
+| kysely (bun-sql) | 1.22 ms | 1.17 ms – 1.34 ms | 1.59 ms | 2.11 ms | 1.33x |
+| kysely (pg) | 1.24 ms | 1.23 ms – 1.36 ms | 1.53 ms | 2.05 ms | 1.34x |
+| drizzle (bun-sql) | 1.70 ms | 1.54 ms – 1.84 ms | 2.05 ms | 3.75 ms | 1.85x |
+| drizzle (pg) | 1.92 ms | 1.82 ms – 2.12 ms | 2.32 ms | 4.29 ms | 2.08x |
+| prisma (pg) | 4.15 ms | 4.09 ms – 4.25 ms | 5.78 ms | 9.09 ms | 4.50x |
 
 ### write.checkin_tickets
 50 ticket status updates
@@ -319,16 +341,16 @@ update tickets set status = 'used' where id = $1
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 3.31 ms | 3.18 ms – 3.33 ms | 3.36 ms | 3.98 ms | 1.00x |
-| reylo (bun-sql) | 3.32 ms | 3.16 ms – 3.41 ms | 3.31 ms | 4.22 ms | 1.00x (tie) |
-| kysely (bun-sql) | 3.53 ms | 3.52 ms – 3.59 ms | 3.49 ms | 5.31 ms | 1.07x |
-| pg (pg) | 3.54 ms | 3.50 ms – 3.64 ms | 3.61 ms | 4.05 ms | 1.07x |
-| drizzle (bun-sql) | 3.63 ms | 3.43 ms – 3.69 ms | 3.56 ms | 5.72 ms | 1.09x |
-| kysely (pg) | 3.64 ms | 3.11 ms – 3.85 ms | 3.78 ms | 5.44 ms | 1.10x (tie) |
-| reylo (pg) | 3.75 ms | 3.59 ms – 3.82 ms | 3.75 ms | 4.88 ms | 1.13x |
-| knex (pg) | 3.85 ms | 3.20 ms – 3.90 ms | 3.85 ms | 4.81 ms | 1.16x (tie) |
-| drizzle (pg) | 4.16 ms | 3.34 ms – 4.19 ms | 4.07 ms | 6.74 ms | 1.25x |
-| prisma (pg) | 4.86 ms | 3.99 ms – 4.99 ms | 4.88 ms | 6.98 ms | 1.47x |
+| bun (bun-sql) | 3.24 ms | 3.13 ms – 3.25 ms | 3.45 ms | 4.53 ms | 1.00x |
+| reylo (bun-sql) | 3.35 ms | 3.25 ms – 3.35 ms | 3.35 ms | 4.38 ms | 1.03x (tie) |
+| kysely (bun-sql) | 3.39 ms | 3.33 ms – 3.51 ms | 3.48 ms | 5.54 ms | 1.05x |
+| pg (pg) | 3.44 ms | 3.33 ms – 3.55 ms | 3.61 ms | 4.22 ms | 1.06x |
+| drizzle (bun-sql) | 3.64 ms | 3.49 ms – 4.35 ms | 3.55 ms | 6.01 ms | 1.12x |
+| reylo (pg) | 3.68 ms | 3.54 ms – 3.76 ms | 3.76 ms | 4.66 ms | 1.14x |
+| kysely (pg) | 3.92 ms | 3.72 ms – 3.98 ms | 3.94 ms | 5.28 ms | 1.21x |
+| knex (pg) | 3.92 ms | 3.52 ms – 4.01 ms | 3.99 ms | 5.11 ms | 1.21x |
+| drizzle (pg) | 4.06 ms | 3.92 ms – 4.14 ms | 4.15 ms | 6.31 ms | 1.25x |
+| prisma (pg) | 4.68 ms | 4.65 ms – 5.36 ms | 4.81 ms | 6.76 ms | 1.44x |
 
 ### write.scan_entry
 50 entry checks + access_scans inserts
@@ -340,16 +362,16 @@ insert into access_scans (ticket_id, allowed) values ($1, $2)
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 4.20 ms | 4.19 ms – 4.23 ms | 4.22 ms | 4.31 ms | 1.00x |
-| reylo (bun-sql) | 4.41 ms | 4.27 ms – 4.56 ms | 4.44 ms | 4.77 ms | 1.05x |
-| kysely (bun-sql) | 4.77 ms | 4.76 ms – 4.93 ms | 4.81 ms | 4.99 ms | 1.14x |
-| drizzle (bun-sql) | 4.85 ms | 4.83 ms – 4.98 ms | 5.07 ms | 5.27 ms | 1.16x |
-| pg (pg) | 5.07 ms | 5.07 ms – 5.17 ms | 5.10 ms | 5.22 ms | 1.21x |
-| kysely (pg) | 5.22 ms | 4.55 ms – 5.24 ms | 5.26 ms | 5.48 ms | 1.24x |
-| reylo (pg) | 5.25 ms | 4.92 ms – 5.42 ms | 5.29 ms | 5.41 ms | 1.25x |
-| knex (pg) | 5.35 ms | 4.78 ms – 5.35 ms | 5.39 ms | 5.60 ms | 1.27x |
-| drizzle (pg) | 5.91 ms | 4.98 ms – 6.05 ms | 5.96 ms | 6.16 ms | 1.41x |
-| prisma (pg) | 6.53 ms | 5.60 ms – 6.66 ms | 6.61 ms | 6.91 ms | 1.56x |
+| bun (bun-sql) | 4.05 ms | 4.00 ms – 4.24 ms | 4.29 ms | 4.93 ms | 1.00x |
+| reylo (bun-sql) | 4.43 ms | 4.40 ms – 4.57 ms | 4.48 ms | 4.60 ms | 1.09x |
+| kysely (bun-sql) | 4.78 ms | 4.69 ms – 4.87 ms | 4.82 ms | 5.01 ms | 1.18x |
+| drizzle (bun-sql) | 5.07 ms | 4.95 ms – 5.12 ms | 5.18 ms | 5.37 ms | 1.25x |
+| pg (pg) | 5.08 ms | 5.01 ms – 5.12 ms | 5.18 ms | 5.49 ms | 1.25x |
+| reylo (pg) | 5.18 ms | 5.17 ms – 5.29 ms | 5.33 ms | 5.83 ms | 1.28x |
+| kysely (pg) | 5.30 ms | 5.08 ms – 5.46 ms | 5.47 ms | 5.80 ms | 1.31x |
+| knex (pg) | 5.51 ms | 5.23 ms – 6.14 ms | 5.61 ms | 5.90 ms | 1.36x |
+| drizzle (pg) | 6.07 ms | 5.94 ms – 6.55 ms | 6.28 ms | 8.13 ms | 1.50x |
+| prisma (pg) | 6.42 ms | 6.20 ms – 6.56 ms | 6.61 ms | 7.04 ms | 1.58x |
 
 ### write.upsert_patrons
 20 single-row upserts on existing emails (insert ... on conflict do update)
@@ -361,16 +383,16 @@ on conflict (email) do update set name = excluded.name
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 1.34 ms | 1.33 ms – 1.52 ms | 1.35 ms | 1.41 ms | 1.00x |
-| reylo (bun-sql) | 1.37 ms | 1.25 ms – 1.42 ms | 1.36 ms | 1.57 ms | 1.02x (tie) |
-| pg (pg) | 1.46 ms | 1.41 ms – 1.49 ms | 1.50 ms | 1.58 ms | 1.09x (tie) |
-| kysely (bun-sql) | 1.47 ms | 1.46 ms – 1.47 ms | 1.48 ms | 1.66 ms | 1.10x (tie) |
-| drizzle (bun-sql) | 1.49 ms | 1.41 ms – 1.49 ms | 1.49 ms | 1.62 ms | 1.11x (tie) |
-| reylo (pg) | 1.49 ms | 1.46 ms – 1.57 ms | 1.58 ms | 1.70 ms | 1.12x (tie) |
-| kysely (pg) | 1.53 ms | 1.32 ms – 1.62 ms | 1.61 ms | 1.77 ms | 1.15x (tie) |
-| knex (pg) | 1.57 ms | 1.27 ms – 1.58 ms | 1.58 ms | 1.75 ms | 1.17x (tie) |
-| drizzle (pg) | 1.73 ms | 1.39 ms – 1.75 ms | 1.77 ms | 1.89 ms | 1.29x (tie) |
-| prisma (pg) | 1.87 ms | 1.56 ms – 1.91 ms | 1.89 ms | 2.09 ms | 1.40x |
+| reylo (bun-sql) | 1.36 ms | 1.36 ms – 1.39 ms | 1.37 ms | 1.45 ms | 1.00x |
+| bun (bun-sql) | 1.37 ms | 1.29 ms – 1.52 ms | 1.43 ms | 1.92 ms | 1.01x (tie) |
+| pg (pg) | 1.41 ms | 1.36 ms – 1.48 ms | 1.49 ms | 1.60 ms | 1.04x (tie) |
+| kysely (bun-sql) | 1.48 ms | 1.44 ms – 1.48 ms | 1.48 ms | 1.66 ms | 1.09x |
+| reylo (pg) | 1.48 ms | 1.48 ms – 1.56 ms | 1.57 ms | 1.92 ms | 1.09x |
+| drizzle (bun-sql) | 1.49 ms | 1.43 ms – 1.50 ms | 1.51 ms | 1.64 ms | 1.09x |
+| knex (pg) | 1.51 ms | 1.49 ms – 1.60 ms | 1.60 ms | 1.82 ms | 1.11x |
+| kysely (pg) | 1.63 ms | 1.63 ms – 1.64 ms | 1.72 ms | 2.46 ms | 1.20x |
+| drizzle (pg) | 1.71 ms | 1.65 ms – 1.73 ms | 1.76 ms | 1.96 ms | 1.26x |
+| prisma (pg) | 1.79 ms | 1.78 ms – 1.85 ms | 1.88 ms | 2.09 ms | 1.32x |
 
 ### tx.buy_ticket
 20 purchases: lock event, ticket, payment, bump sold
@@ -386,16 +408,16 @@ commit;
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 3.33 ms | 3.32 ms – 3.64 ms | 3.35 ms | 3.53 ms | 1.00x |
-| kysely (bun-sql) | 3.51 ms | 3.51 ms – 3.52 ms | 3.57 ms | 3.92 ms | 1.06x (tie) |
-| reylo (bun-sql) | 3.53 ms | 3.37 ms – 3.53 ms | 3.58 ms | 3.88 ms | 1.06x (tie) |
-| drizzle (bun-sql) | 3.71 ms | 3.70 ms – 3.71 ms | 3.76 ms | 4.07 ms | 1.11x |
-| pg (pg) | 3.79 ms | 3.77 ms – 3.89 ms | 3.80 ms | 4.04 ms | 1.14x |
-| kysely (pg) | 3.99 ms | 3.74 ms – 4.01 ms | 4.04 ms | 4.45 ms | 1.20x |
-| reylo (pg) | 4.04 ms | 3.87 ms – 4.06 ms | 4.09 ms | 4.30 ms | 1.21x |
-| drizzle (pg) | 4.32 ms | 4.04 ms – 4.43 ms | 4.40 ms | 4.66 ms | 1.30x |
-| knex (pg) | 4.37 ms | 4.14 ms – 4.37 ms | 4.47 ms | 4.86 ms | 1.31x |
-| prisma (pg) | 5.71 ms | 5.60 ms – 6.06 ms | 5.92 ms | 6.25 ms | 1.72x |
+| reylo (bun-sql) | 3.45 ms | 3.45 ms – 3.46 ms | 3.48 ms | 3.84 ms | 1.00x |
+| kysely (bun-sql) | 3.66 ms | 3.55 ms – 4.14 ms | 3.72 ms | 4.04 ms | 1.06x |
+| bun (bun-sql) | 3.68 ms | 3.32 ms – 4.12 ms | 3.80 ms | 4.74 ms | 1.07x (tie) |
+| drizzle (bun-sql) | 3.77 ms | 3.72 ms – 4.49 ms | 3.81 ms | 4.09 ms | 1.09x |
+| pg (pg) | 3.81 ms | 3.78 ms – 3.84 ms | 3.88 ms | 4.26 ms | 1.11x |
+| reylo (pg) | 4.13 ms | 3.94 ms – 4.27 ms | 4.28 ms | 4.87 ms | 1.20x |
+| kysely (pg) | 4.22 ms | 4.09 ms – 4.28 ms | 4.31 ms | 4.59 ms | 1.22x |
+| drizzle (pg) | 4.46 ms | 4.36 ms – 4.59 ms | 4.55 ms | 4.91 ms | 1.29x |
+| knex (pg) | 4.57 ms | 4.39 ms – 4.60 ms | 4.67 ms | 5.25 ms | 1.33x |
+| prisma (pg) | 5.85 ms | 5.77 ms – 5.90 ms | 5.96 ms | 6.42 ms | 1.70x |
 
 ### tx.rollback_purchase
 20 purchases rolled back after the payment insert
@@ -409,16 +431,16 @@ rollback;
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| bun (bun-sql) | 1.65 ms | 1.63 ms – 2.54 ms | 1.66 ms | 1.84 ms | 1.00x |
-| reylo (bun-sql) | 1.68 ms | 1.68 ms – 1.78 ms | 1.69 ms | 1.89 ms | 1.02x (tie) |
-| kysely (bun-sql) | 1.78 ms | 1.77 ms – 1.78 ms | 1.79 ms | 2.03 ms | 1.08x (tie) |
-| pg (pg) | 1.78 ms | 1.78 ms – 1.79 ms | 1.79 ms | 1.97 ms | 1.08x (tie) |
-| drizzle (bun-sql) | 1.87 ms | 1.86 ms – 1.87 ms | 1.89 ms | 2.08 ms | 1.13x (tie) |
-| reylo (pg) | 1.89 ms | 1.89 ms – 1.89 ms | 1.91 ms | 2.10 ms | 1.14x (tie) |
-| kysely (pg) | 1.99 ms | 1.98 ms – 2.00 ms | 2.01 ms | 2.25 ms | 1.21x (tie) |
-| drizzle (pg) | 2.16 ms | 2.16 ms – 2.17 ms | 2.20 ms | 2.47 ms | 1.31x (tie) |
-| knex (pg) | 2.23 ms | 2.23 ms – 2.24 ms | 2.26 ms | 2.54 ms | 1.35x (tie) |
-| prisma (pg) | 2.97 ms | 2.92 ms – 3.28 ms | 2.99 ms | 3.39 ms | 1.80x |
+| reylo (bun-sql) | 1.71 ms | 1.68 ms – 1.71 ms | 1.73 ms | 1.92 ms | 1.00x |
+| bun (bun-sql) | 1.79 ms | 1.73 ms – 1.83 ms | 1.83 ms | 2.63 ms | 1.05x |
+| kysely (bun-sql) | 1.79 ms | 1.79 ms – 2.07 ms | 1.82 ms | 2.10 ms | 1.05x |
+| pg (pg) | 1.83 ms | 1.82 ms – 1.83 ms | 1.86 ms | 2.07 ms | 1.07x |
+| drizzle (bun-sql) | 1.90 ms | 1.89 ms – 2.34 ms | 1.94 ms | 2.14 ms | 1.12x |
+| reylo (pg) | 2.03 ms | 1.90 ms – 2.12 ms | 2.10 ms | 2.52 ms | 1.19x |
+| kysely (pg) | 2.06 ms | 2.05 ms – 2.43 ms | 2.11 ms | 2.38 ms | 1.21x |
+| drizzle (pg) | 2.32 ms | 2.24 ms – 2.51 ms | 2.37 ms | 2.64 ms | 1.36x |
+| knex (pg) | 2.32 ms | 2.27 ms – 2.57 ms | 2.35 ms | 2.70 ms | 1.36x |
+| prisma (pg) | 2.98 ms | 2.97 ms – 3.00 ms | 3.00 ms | 3.52 ms | 1.75x |
 
 ### concurrent.patron_lookups
 50 primary-key lookups issued at once, queued on a pool of 10
@@ -429,64 +451,64 @@ select * from patrons where id = $1 (50 in parallel)
 
 | adapter | avg (median) | range (min–max) | p75 | p99 | vs fastest |
 | --- | --- | --- | --- | --- | --- |
-| prisma (pg) | 233.8 µs | 233.6 µs – 281.7 µs | 232.3 µs | 601.1 µs | 1.00x |
-| bun (bun-sql) | 234.7 µs | 234.5 µs – 253.6 µs | 245.0 µs | 266.8 µs | 1.00x (tie) |
-| reylo (bun-sql) | 287.0 µs | 285.6 µs – 293.6 µs | 291.0 µs | 474.8 µs | 1.23x |
-| pg (pg) | 393.4 µs | 393.1 µs – 398.9 µs | 395.6 µs | 662.4 µs | 1.68x |
-| kysely (bun-sql) | 437.9 µs | 437.1 µs – 438.1 µs | 438.8 µs | 704.7 µs | 1.87x |
-| reylo (pg) | 443.8 µs | 443.1 µs – 443.9 µs | 443.3 µs | 762.1 µs | 1.90x |
-| kysely (pg) | 473.7 µs | 470.3 µs – 477.9 µs | 467.6 µs | 805.2 µs | 2.03x |
-| drizzle (bun-sql) | 482.1 µs | 476.5 µs – 482.2 µs | 485.1 µs | 675.2 µs | 2.06x |
-| knex (pg) | 517.4 µs | 515.0 µs – 595.0 µs | 510.1 µs | 906.1 µs | 2.21x |
-| drizzle (pg) | 676.5 µs | 668.8 µs – 680.0 µs | 669.7 µs | 1.01 ms | 2.89x |
+| prisma (pg) | 237.6 µs | 236.5 µs – 239.2 µs | 235.5 µs | 612.8 µs | 1.00x |
+| bun (bun-sql) | 242.9 µs | 232.9 µs – 243.4 µs | 251.0 µs | 382.6 µs | 1.02x (tie) |
+| reylo (bun-sql) | 287.6 µs | 286.2 µs – 287.9 µs | 291.9 µs | 492.8 µs | 1.21x |
+| pg (pg) | 397.4 µs | 395.4 µs – 408.6 µs | 399.5 µs | 679.0 µs | 1.67x |
+| kysely (bun-sql) | 444.0 µs | 440.3 µs – 445.6 µs | 442.4 µs | 708.4 µs | 1.87x |
+| reylo (pg) | 469.3 µs | 443.8 µs – 473.4 µs | 473.9 µs | 834.7 µs | 1.98x |
+| drizzle (bun-sql) | 481.0 µs | 480.9 µs – 497.9 µs | 486.8 µs | 666.8 µs | 2.02x |
+| kysely (pg) | 481.3 µs | 475.2 µs – 549.7 µs | 475.2 µs | 823.3 µs | 2.03x |
+| knex (pg) | 534.7 µs | 533.2 µs – 538.5 µs | 527.3 µs | 937.1 µs | 2.25x |
+| drizzle (pg) | 771.2 µs | 682.2 µs – 799.2 µs | 833.4 µs | 1.45 ms | 3.25x |
 
 ### Overall
 Average finishing position across all scenarios, ordered by each scenario's median time (1.0 would mean first in every one).
 
 | adapter | avg position | scenarios |
 | --- | --- | --- |
-| bun (bun-sql) | 1.2 | 19/19 |
-| kysely (bun-sql) | 3.3 | 19/19 |
-| pg (pg) | 3.7 | 19/19 |
-| reylo (bun-sql) | 5.2 | 19/19 |
-| reylo (pg) | 5.4 | 19/19 |
-| drizzle (bun-sql) | 5.9 | 19/19 |
-| kysely (pg) | 6.3 | 19/19 |
-| knex (pg) | 6.5 | 19/19 |
-| drizzle (pg) | 8.6 | 19/19 |
-| prisma (pg) | 8.9 | 19/19 |
+| bun (bun-sql) | 1.6 | 20/20 |
+| kysely (bun-sql) | 3.4 | 20/20 |
+| pg (pg) | 4.0 | 20/20 |
+| reylo (bun-sql) | 4.6 | 20/20 |
+| drizzle (bun-sql) | 4.8 | 20/20 |
+| reylo (pg) | 6.1 | 20/20 |
+| kysely (pg) | 6.5 | 20/20 |
+| knex (pg) | 6.9 | 20/20 |
+| prisma (pg) | 8.4 | 20/20 |
+| drizzle (pg) | 8.6 | 20/20 |
 
 ### Head-to-Head Win Rate
 Each adapter is compared with every other adapter in every scenario. A matchup is a win when the adapter's median is lower; when the min–max ranges overlap, it counts as half a win. The rate is wins divided by matchups.
 
 | adapter | wins | matchups | win rate |
 | --- | --- | --- | --- |
-| bun (bun-sql) | 148.5 | 171 | 86.8% |
-| kysely (bun-sql) | 124 | 171 | 72.5% |
-| pg (pg) | 104.5 | 171 | 61.1% |
-| reylo (bun-sql) | 95 | 171 | 55.6% |
-| reylo (pg) | 85.5 | 171 | 50.0% |
-| drizzle (bun-sql) | 79 | 171 | 46.2% |
-| kysely (pg) | 76.5 | 171 | 44.7% |
-| knex (pg) | 73 | 171 | 42.7% |
-| drizzle (pg) | 39 | 171 | 22.8% |
-| prisma (pg) | 30 | 171 | 17.5% |
+| bun (bun-sql) | 147 | 180 | 81.7% |
+| kysely (bun-sql) | 124.5 | 180 | 69.2% |
+| pg (pg) | 110.5 | 180 | 61.4% |
+| reylo (bun-sql) | 108 | 180 | 60.0% |
+| reylo (pg) | 94 | 180 | 52.2% |
+| drizzle (bun-sql) | 86.5 | 180 | 48.1% |
+| kysely (pg) | 80 | 180 | 44.4% |
+| knex (pg) | 78.5 | 180 | 43.6% |
+| drizzle (pg) | 35.5 | 180 | 19.7% |
+| prisma (pg) | 35.5 | 180 | 19.7% |
 
 ### Position Points
-Each scenario awards points by finishing position: 10 points for 1st, 9 for 2nd, down to 1 for last. The total is summed across all 19 scenarios.
+Each scenario awards points by finishing position: 10 points for 1st, 9 for 2nd, down to 1 for last. The total is summed across all 20 scenarios.
 
 | adapter | points | max |
 | --- | --- | --- |
-| bun (bun-sql) | 186 | 190 |
-| kysely (bun-sql) | 146 | 190 |
-| pg (pg) | 138 | 190 |
-| reylo (bun-sql) | 111 | 190 |
-| reylo (pg) | 107 | 190 |
-| drizzle (bun-sql) | 97 | 190 |
-| kysely (pg) | 90 | 190 |
-| knex (pg) | 86 | 190 |
-| drizzle (pg) | 45 | 190 |
-| prisma (pg) | 39 | 190 |
+| bun (bun-sql) | 189 | 200 |
+| kysely (bun-sql) | 152 | 200 |
+| pg (pg) | 139 | 200 |
+| reylo (bun-sql) | 128 | 200 |
+| drizzle (bun-sql) | 123 | 200 |
+| reylo (pg) | 98 | 200 |
+| kysely (pg) | 89 | 200 |
+| knex (pg) | 82 | 200 |
+| prisma (pg) | 51 | 200 |
+| drizzle (pg) | 49 | 200 |
 
 <!-- results:end -->
 

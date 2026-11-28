@@ -40,7 +40,10 @@ for (let pass = 1; pass <= passes; pass++) {
     }
 
     try {
+      console.log(`seeding ${database}...`);
+      const seedStart = performance.now();
       await prepareDatabase(url);
+      console.log(`seeded in ${((performance.now() - seedStart) / 1000).toFixed(1)} s`);
       version = await serverVersion(url);
       const proc = Bun.spawn(["bun", "run", "src/runner.ts", "--adapter", adapter, "--url", url, "--out", outFile], {
         env: { ...process.env, DATABASE_URL: url },
