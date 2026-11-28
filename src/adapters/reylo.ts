@@ -15,6 +15,7 @@ import insertTicket from "./reylo/insert_ticket.sql";
 import lockEvent from "./reylo/lock_event.sql";
 import patronById from "./reylo/patron_by_id.sql";
 import patronTicketsJson from "./reylo/patron_tickets_json.sql";
+import patronsTicketsEvents from "./reylo/patrons_tickets_events.sql";
 import revenuePerEvent from "./reylo/revenue_per_event.sql";
 import revenuePerTicket from "./reylo/revenue_per_ticket.sql";
 import salesByDay from "./reylo/sales_by_day.sql";
@@ -73,6 +74,9 @@ const ops: Adapter["ops"] = {
   },
   "fetch.tickets_export": async () => {
     await ticketsExport.run(pool);
+  },
+  "join.patrons_tickets_events": async () => {
+    await patronsTicketsEvents.run(pool);
   },
   "write.insert_patrons": async (params) => {
     const rows = params.newPatrons(200);

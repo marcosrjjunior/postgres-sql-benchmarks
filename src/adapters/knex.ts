@@ -93,6 +93,12 @@ const ops: Adapter["ops"] = {
       .select("t.id", "t.patron_id", "t.event_id", "e.title", "t.zone", "t.price_cents", "t.status", "t.created_at")
       .orderBy("t.id");
   },
+  "join.patrons_tickets_events": async () => {
+    await knex("patrons as p")
+      .join("tickets as t", "t.patron_id", "p.id")
+      .join("events as e", "e.id", "t.event_id")
+      .select("p.id as patron_id", "p.name", "t.id as ticket_id", "t.price_cents", "e.id as event_id", "e.title");
+  },
   "write.insert_patrons": async (params) => {
     await knex("patrons").insert(params.newPatrons(200));
   },

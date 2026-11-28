@@ -559,6 +559,7 @@ Each result section below shows the scenario's reference SQL, as run by the `pg`
 | Relations | `eager.events_tickets` | 1 query, 20 events joined with tickets |
 | Relations | `json.patron_tickets` | 50 patrons with tickets as a `json_agg` array |
 | Exports | `fetch.tickets_export` | all ~50k tickets joined with their event title, in one query |
+| Relations | `join.patrons_tickets_events` | patrons joined to tickets and events, one row per ticket (~50k rows) |
 | Writes | `write.insert_patrons` | bulk insert of 200 patrons |
 | Writes | `write.checkin_tickets` | 50 ticket status updates |
 | Writes | `write.scan_entry` | 50 entry checks + `access_scans` inserts |

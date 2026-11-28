@@ -138,6 +138,20 @@ export default {
         .innerJoin(events, eq(events.id, tickets.eventId))
         .orderBy(asc(tickets.id));
     },
+    "join.patrons_tickets_events": async () => {
+      await db
+        .select({
+          patronId: patrons.id,
+          patronName: patrons.name,
+          ticketId: tickets.id,
+          priceCents: tickets.priceCents,
+          eventId: events.id,
+          title: events.title,
+        })
+        .from(patrons)
+        .innerJoin(tickets, eq(tickets.patronId, patrons.id))
+        .innerJoin(events, eq(events.id, tickets.eventId));
+    },
     "write.insert_patrons": async (params) => {
       await db.insert(patrons).values(params.newPatrons(200));
     },

@@ -71,6 +71,11 @@ const ops: Adapter["ops"] = {
     await sql`select t.id, t.patron_id, t.event_id, e.title, t.zone, t.price_cents, t.status, t.created_at
               from tickets t join events e on e.id = t.event_id order by t.id`;
   },
+  "join.patrons_tickets_events": async () => {
+    await sql`select p.id as patron_id, p.name, t.id as ticket_id, t.price_cents, e.id as event_id, e.title
+              from patrons p join tickets t on t.patron_id = p.id
+              join events e on e.id = t.event_id`;
+  },
   "write.insert_patrons": async (params) => {
     const rows = params.newPatrons(200);
     await sql`insert into patrons ${sql(rows)}`;

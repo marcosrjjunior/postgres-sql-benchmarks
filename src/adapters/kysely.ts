@@ -150,6 +150,14 @@ export default {
         .orderBy("t.id")
         .execute();
     },
+    "join.patrons_tickets_events": async () => {
+      await db
+        .selectFrom("patrons as p")
+        .innerJoin("tickets as t", "t.patron_id", "p.id")
+        .innerJoin("events as e", "e.id", "t.event_id")
+        .select(["p.id as patron_id", "p.name", "t.id as ticket_id", "t.price_cents", "e.id as event_id", "e.title"])
+        .execute();
+    },
     "write.insert_patrons": async (params) => {
       await db.insertInto("patrons").values(params.newPatrons(200)).execute();
     },

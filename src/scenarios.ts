@@ -61,6 +61,14 @@ where levenshtein(name, $1) <= 3 order by distance, id limit 10`,
 from tickets t join events e on e.id = t.event_id order by t.id`,
   },
   {
+    id: "join.patrons_tickets_events",
+    group: "Relations",
+    description: "patrons joined with their tickets and each ticket's event, one row per ticket (~50k rows)",
+    query: `select p.id as patron_id, p.name, t.id as ticket_id, t.price_cents, e.id as event_id, e.title
+from patrons p join tickets t on t.patron_id = p.id
+join events e on e.id = t.event_id`,
+  },
+  {
     id: "nplus1.events_tickets",
     group: "Relations",
     description: "1 + 20 queries: events, then tickets per event",
