@@ -18,7 +18,7 @@ const ADAPTERS: { name: string; label: string; library: string; packages: string
   { name: "drizzle", label: "drizzle (pg)", library: "Drizzle ORM on `pg`, with relational queries", packages: ["drizzle-orm", "pg"] },
   { name: "drizzle-bun-sql", label: "drizzle (bun-sql)", library: "Drizzle ORM on Bun's SQL driver, with relational queries", packages: ["drizzle-orm", "bun"] },
   { name: "knex", label: "knex (pg)", library: "Knex query builder", packages: ["knex", "pg"] },
-  { name: "prisma", label: "prisma (pg)", library: "Prisma with `@prisma/adapter-pg`", packages: ["@prisma/client", "@prisma/adapter-pg", "pg"] },
+  { name: "prisma", label: "prisma (pg)", library: "Prisma ORM 8 on `pg`, through `@prisma/orm-postgres`", packages: ["@prisma/orm-postgres", "pg"] },
 ];
 
 const label = (name: string) => ADAPTERS.find((a) => a.name === name)?.label ?? name;

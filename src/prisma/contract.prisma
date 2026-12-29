@@ -1,0 +1,90 @@
+// use prisma-8
+// Mirrors sql/schema.sql, which creates the tables. Used for client generation only.
+
+capabilities {
+  conn.interactiveTransactions
+  db.checkConstraint
+  db.defaultInInsert
+  db.distinctOn
+  db.forKeyShare
+  db.forNoKeyUpdate
+  db.forShare
+  db.forUpdate
+  db.fullJoin
+  db.indexNullsOrder
+  db.insertOnConflictSkip
+  db.insertOnConflictTarget
+  db.insertOnConflictWithoutTarget
+  db.jsonAgg
+  db.jsonAggWithoutTruncation
+  db.lateral
+  db.lockNowait
+  db.lockOf
+  db.lockSkipLocked
+  db.outerReferencesInDerivedTables
+  db.returning
+  db.rightJoin
+  db.scalarList
+}
+
+namespace public {
+  model Event {
+    id       Int               @id @default(autoincrement())
+    title    String
+    startsAt TimestamptzJsDate @map("starts_at")
+    capacity Int
+    sold     Int               @default(0)
+    tickets  Ticket[]
+
+    @@map("events")
+  }
+
+  model Patron {
+    id      Int      @id @default(autoincrement())
+    name    String
+    email   String   @unique
+    tickets Ticket[]
+
+    @@map("patrons")
+  }
+
+  model Ticket {
+    id         Int               @id @default(autoincrement())
+    patronId   Int               @map("patron_id")
+    eventId    Int               @map("event_id")
+    zone       String
+    priceCents Int               @map("price_cents")
+    status     String            @default("valid")
+    createdAt  TimestamptzJsDate @default(now()) @map("created_at")
+    payments   Payment[]
+    scans      AccessScan[]
+    patron     Patron            @relation(fields: [patronId], references: [id], index: false)
+    event      Event             @relation(fields: [eventId], references: [id], index: false)
+
+    @@index([patronId], map: "tickets_patron_id_idx")
+    @@index([eventId], map: "tickets_event_id_idx")
+    @@map("tickets")
+  }
+
+  model AccessScan {
+    id        BigInt            @id @default(autoincrement())
+    ticketId  Int               @map("ticket_id")
+    scannedAt TimestamptzJsDate @default(now()) @map("scanned_at")
+    allowed   Boolean
+    ticket    Ticket            @relation(fields: [ticketId], references: [id], index: false)
+
+    @@index([ticketId], map: "access_scans_ticket_id_idx")
+    @@map("access_scans")
+  }
+
+  model Payment {
+    id          Int               @id @default(autoincrement())
+    ticketId    Int               @map("ticket_id")
+    amountCents Int               @map("amount_cents")
+    status      String
+    createdAt   TimestamptzJsDate @default(now()) @map("created_at")
+    ticket      Ticket            @relation(fields: [ticketId], references: [id], index: false)
+
+    @@map("payments")
+  }
+}

@@ -1,152 +1,178 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../generated/prisma/contract";
+import contractJson from "../generated/prisma/contract.json";
 import { POOL_MAX } from "../config";
 import type { Adapter } from "../types";
 
-let prisma: PrismaClient;
+const contract = contractFromJson<Contract>(contractJson);
+
+// The benchmark creates its tables from sql/schema.sql, so the database has no Prisma contract signature to check.
+const createClient = (url: string) =>
+  postgres({ contract, url, poolOptions: { max: POOL_MAX }, verifyContractSignature: false });
+
+let db: ReturnType<typeof createClient>;
 
 export default {
   name: "prisma",
   async setup(url) {
-    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url, max: POOL_MAX }) });
+    db = createClient(url);
   },
   async teardown() {
-    await prisma.$disconnect();
+    await db.close();
   },
   ops: {
     "read.patron_by_id": async ({ patronIds }) => {
-      for (const id of patronIds) await prisma.patron.findUnique({ where: { id } });
+      for (const id of patronIds) await db.orm.public.Patron.whereUnique({ id }).first();
     },
     "read.events_list": async () => {
-      await prisma.event.findMany({ orderBy: { startsAt: "asc" }, take: 200 });
+      await db.orm.public.Event.orderBy((e) => e.startsAt.asc()).limit(200).all();
     },
     "aggregate.revenue_per_event": async () => {
-      await prisma.$queryRaw`select e.id, e.title, count(t.id)::int as tickets, sum(t.price_cents)::int as revenue
-        from events e join tickets t on t.event_id = e.id
-        group by e.id, e.title order by revenue desc`;
+      await db.query(
+        db.raw.sql`select e.id, e.title, count(t.id)::int as tickets, sum(t.price_cents)::int as revenue
+          from events e join tickets t on t.event_id = e.id
+          group by e.id, e.title order by revenue desc`
+          .returnsRow({ id: "pg/int4@1", title: "pg/text@1", tickets: "pg/int4@1", revenue: "pg/int4@1" })
+          .build(),
+      );
     },
     "aggregate.revenue_per_ticket": async () => {
-      await prisma.$queryRaw`select e.id, e.title, t.id as ticket_id, t.price_cents
-        from events e join tickets t on t.event_id = e.id`;
+      await db.query(
+        db.raw.sql`select e.id, e.title, t.id as ticket_id, t.price_cents
+          from events e join tickets t on t.event_id = e.id`
+          .returnsRow({ id: "pg/int4@1", title: "pg/text@1", ticket_id: "pg/int4@1", price_cents: "pg/int4@1" })
+          .build(),
+      );
     },
     "aggregate.sales_by_day": async () => {
-      await prisma.$queryRaw`select date_trunc('day', t.created_at) as day, count(t.id)::int as tickets, sum(t.price_cents)::int as revenue
-        from tickets t where t.status <> 'refunded'
-        group by day order by day`;
+      await db.query(
+        db.raw.sql`select date_trunc('day', t.created_at) as day, count(t.id)::int as tickets, sum(t.price_cents)::int as revenue
+          from tickets t where t.status <> 'refunded'
+          group by day order by day`
+          .returnsRow({ day: "pg/timestamptz-date@1", tickets: "pg/int4@1", revenue: "pg/int4@1" })
+          .build(),
+      );
     },
     "paginate.tickets_keyset": async ({ pageSize, pages }) => {
       let cursor = 0;
       for (let page = 0; page < pages; page++) {
-        const rows = await prisma.ticket.findMany({
-          where: { id: { gt: cursor } },
-          orderBy: { id: "asc" },
-          take: pageSize,
-          select: { id: true, patronId: true, eventId: true, zone: true, priceCents: true },
-        });
+        const rows = await db.orm.public.Ticket.select("id", "patronId", "eventId", "zone", "priceCents")
+          .where((t) => t.id.gt(cursor))
+          .orderBy((t) => t.id.asc())
+          .limit(pageSize)
+          .all();
         cursor = rows.at(-1)?.id ?? 0;
       }
     },
     "paginate.tickets_keyset_large": async ({ largePageSize, pages }) => {
       let cursor = 0;
       for (let page = 0; page < pages; page++) {
-        const rows = await prisma.ticket.findMany({
-          where: { id: { gt: cursor } },
-          orderBy: { id: "asc" },
-          take: largePageSize,
-          select: { id: true, patronId: true, eventId: true, zone: true, priceCents: true },
-        });
+        const rows = await db.orm.public.Ticket.select("id", "patronId", "eventId", "zone", "priceCents")
+          .where((t) => t.id.gt(cursor))
+          .orderBy((t) => t.id.asc())
+          .limit(largePageSize)
+          .all();
         cursor = rows.at(-1)?.id ?? 0;
       }
     },
     "search.fuzzy_patron": async ({ searchTerms }) => {
       for (const term of searchTerms) {
-        await prisma.$queryRaw`select id, name, levenshtein(name, ${term}) as distance from patrons
-          where levenshtein(name, ${term}) <= 3 order by distance, id limit 10`;
+        await db.query(
+          db.raw.sql`select id, name, levenshtein(name, ${term}) as distance from patrons
+            where levenshtein(name, ${term}) <= 3 order by distance, id limit 10`
+            .returnsRow({ id: "pg/int4@1", name: "pg/text@1", distance: "pg/int4@1" })
+            .build(),
+        );
       }
     },
     "nplus1.events_tickets": async ({ eventIds }) => {
-      const events = await prisma.event.findMany({ where: { id: { in: eventIds } } });
+      const events = await db.orm.public.Event.where((e) => e.id.in(eventIds)).all();
       for (const event of events) {
-        await prisma.ticket.findMany({ where: { eventId: event.id } });
+        await db.orm.public.Ticket.where({ eventId: event.id }).all();
       }
     },
     "eager.events_tickets": async ({ eventIds }) => {
-      await prisma.event.findMany({ where: { id: { in: eventIds } }, include: { tickets: true } });
+      await db.orm.public.Event.where((e) => e.id.in(eventIds)).include("tickets").all();
     },
     "json.patron_tickets": async ({ patronIds }) => {
       for (const id of patronIds) {
-        await prisma.patron.findUnique({
-          where: { id },
-          select: {
-            id: true,
-            name: true,
-            tickets: { select: { id: true, eventId: true, zone: true, priceCents: true } },
-          },
-        });
+        await db.orm.public.Patron.select("id", "name")
+          .whereUnique({ id })
+          .include("tickets", (tickets) => tickets.select("id", "eventId", "zone", "priceCents"))
+          .first();
       }
     },
     "fetch.tickets_export": async () => {
-      await prisma.ticket.findMany({
-        orderBy: { id: "asc" },
-        select: {
-          id: true,
-          patronId: true,
-          eventId: true,
-          zone: true,
-          priceCents: true,
-          status: true,
-          createdAt: true,
-          event: { select: { title: true } },
-        },
-      });
+      await db.orm.public.Ticket.select("id", "patronId", "eventId", "zone", "priceCents", "status", "createdAt")
+        .include("event", (event) => event.select("title"))
+        .orderBy((t) => t.id.asc())
+        .all();
     },
     "join.patrons_tickets_events": async () => {
-      await prisma.$queryRaw`select p.id as patron_id, p.name, t.id as ticket_id, t.price_cents, e.id as event_id, e.title
-        from patrons p join tickets t on t.patron_id = p.id
-        join events e on e.id = t.event_id`;
+      await db.query(
+        db.raw.sql`select p.id as patron_id, p.name, t.id as ticket_id, t.price_cents, e.id as event_id, e.title
+          from patrons p join tickets t on t.patron_id = p.id
+          join events e on e.id = t.event_id`
+          .returnsRow({
+            patron_id: "pg/int4@1",
+            name: "pg/text@1",
+            ticket_id: "pg/int4@1",
+            price_cents: "pg/int4@1",
+            event_id: "pg/int4@1",
+            title: "pg/text@1",
+          })
+          .build(),
+      );
     },
     "write.insert_patrons": async (params) => {
-      await prisma.patron.createMany({ data: params.newPatrons(200) });
+      await db.orm.public.Patron.createAndCount(params.newPatrons(200));
     },
     "write.upsert_patrons": async ({ syncPatrons }) => {
       for (const p of syncPatrons) {
-        await prisma.patron.upsert({ where: { email: p.email }, update: { name: p.name }, create: p });
+        await db.orm.public.Patron.upsert({ create: p, update: { name: p.name }, conflictOn: ["email"] });
       }
     },
     "write.checkin_tickets": async ({ ticketIds }) => {
       for (const id of ticketIds) {
-        await prisma.ticket.update({ where: { id }, data: { status: "used" } });
+        await db.orm.public.Ticket.whereUnique({ id }).updateFirst({ status: "used" });
       }
     },
     "write.scan_entry": async ({ ticketIds }) => {
       for (const id of ticketIds) {
-        const valid = await prisma.ticket.findFirst({ where: { id, status: "valid" }, select: { id: true } });
-        await prisma.accessScan.create({ data: { ticketId: id, allowed: valid !== null } });
+        const valid = await db.orm.public.Ticket.select("id").where({ id, status: "valid" }).first();
+        await db.orm.public.AccessScan.create({ ticketId: id, allowed: valid !== null });
       }
     },
     "tx.buy_ticket": async ({ purchases }) => {
       for (const p of purchases) {
-        await prisma.$transaction(async (tx) => {
-          await tx.$queryRaw`select sold, capacity from events where id = ${p.eventId} for update`;
-          const ticket = await tx.ticket.create({
-            data: { patronId: p.patronId, eventId: p.eventId, zone: p.zone, priceCents: p.priceCents },
+        await db.transaction(async (tx) => {
+          await tx.orm.public.Event.select("sold", "capacity").where({ id: p.eventId }).forUpdate().first();
+          const ticket = await tx.orm.public.Ticket.create({
+            patronId: p.patronId,
+            eventId: p.eventId,
+            zone: p.zone,
+            priceCents: p.priceCents,
           });
-          await tx.payment.create({ data: { ticketId: ticket.id, amountCents: p.priceCents, status: "captured" } });
-          await tx.event.update({ where: { id: p.eventId }, data: { sold: { increment: 1 } } });
+          await tx.orm.public.Payment.create({ ticketId: ticket.id, amountCents: p.priceCents, status: "captured" });
+          await tx.orm.public.Event.whereUnique({ id: p.eventId }).updateFirst((e, { fns }) => ({ sold: fns.add(e.sold, 1) }));
         });
       }
     },
     "concurrent.patron_lookups": async ({ patronIds }) => {
-      await Promise.all(patronIds.map((id) => prisma.patron.findUnique({ where: { id } })));
+      await Promise.all(patronIds.map((id) => db.orm.public.Patron.whereUnique({ id }).first()));
     },
     "tx.rollback_purchase": async ({ purchases }) => {
       for (const p of purchases) {
-        await prisma
-          .$transaction(async (tx) => {
-            const ticket = await tx.ticket.create({
-              data: { patronId: p.patronId, eventId: p.eventId, zone: p.zone, priceCents: p.priceCents },
+        await db
+          .transaction(async (tx) => {
+            const ticket = await tx.orm.public.Ticket.create({
+              patronId: p.patronId,
+              eventId: p.eventId,
+              zone: p.zone,
+              priceCents: p.priceCents,
             });
-            await tx.payment.create({ data: { ticketId: ticket.id, amountCents: p.priceCents, status: "captured" } });
+            await tx.orm.public.Payment.create({ ticketId: ticket.id, amountCents: p.priceCents, status: "captured" });
             throw new Error("rollback");
           })
           .catch(() => {});

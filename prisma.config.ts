@@ -1,8 +1,9 @@
-import { defineConfig, env } from "prisma/config";
+import { definePrismaConfig } from "prisma/config";
+import { defineConfig } from "@prisma/orm-postgres/config";
 
-export default defineConfig({
-  schema: "src/prisma/schema.prisma",
-  datasource: {
-    url: env("BENCH_ADMIN_URL"),
-  },
+export default definePrismaConfig({
+  orm: defineConfig({
+    contract: "src/prisma/contract.prisma",
+    output: "src/generated/prisma",
+  }),
 });

@@ -6,27 +6,31 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prisma:generate": "bun --env-file=.env run prisma generate --no-hints",
+    "prisma:generate": "prisma contract emit",
     "bench": "bun run prisma:generate && bun run src/bench.ts",
     "bench:external": "bun run prisma:generate && bun run src/bench.ts --external",
     "bench:docker": "bun run prisma:generate && bun run src/bench.ts",
     "typecheck": "tsc --noEmit --runExternalCode"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
     "drizzle-orm": "^0.45.4",
     "knex": "^3.3.0",
-    "kysely": "^0.29.9",
+    "kysely": "^0.29.10",
     "kysely-bun-sql": "^0.2.0",
     "mitata": "^1.0.34",
     "pg": "^8.23.1",
-    "reylo": "^0.10.0"
+    "reylo": "^0.13.0",
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1",
-    "typescript": "^7.1.0-dev.20261125.1"
+    "prisma": "^8.0.1",
+    "typescript": "^7.1.2"
   }
 }
